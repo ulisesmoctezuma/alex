@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A-LEX · Tu base del conocimiento fiscal Q. Roo</title>
+<meta name="description" content="A-LEX: acervo de leyes, marco legal y Periódico Oficial de Quintana Roo.">
+<meta name="theme-color" content="#7D2342">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./iconos/icon-192.png">
+<link rel="apple-touch-icon" href="./iconos/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<script src="./config.js"></script>
+<style>
+:root{
+  --cuero:url(cuero.jpg);
+  --madera:url(madera.jpg);
+  --bg:#f4f4f6; --card:#ffffff; --line:#e3e3e8; --lineM:#b9b9c6;
+  --ink:#1d1d2b; --soft:#5c5c6b; --mut:#6b6b78;
+  --vino:#7D2342; --vinoD:#5e1a32; --vinoBg:#f7edf1;
+  --ok:#0e7a4f; --okBg:#e9f7f0; --okBd:#b9e4cf;
+  --warn:#8a520a; --warnBg:#fdf3e2; --warnBd:#f3d9a8;
+  --err:#b3261e; --errBg:#fdecea; --errBd:#f5c6c1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font-family:inherit;font-size:15px;color:var(--ink)}
+input{width:100%;padding:10px 12px;border:1px solid var(--lineM);border-radius:9px;background:#fff;outline:none;min-height:44px}
+input:focus{border-color:var(--vino);box-shadow:0 0 0 3px rgba(125,35,66,.22)}
+input:focus-visible{outline:none}
+input[type=checkbox]:focus-visible{outline:3px solid var(--vino);outline-offset:2px;box-shadow:none}
+input[type=search]::-webkit-search-cancel-button{display:none}
+label{display:block;font-size:12px;font-weight:600;color:var(--soft);margin:0 0 4px}
+h1,h2,h3,p{margin:0}
+h2{font-size:17px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+button{cursor:pointer}
+a{color:var(--vino)}
+:focus-visible{outline:3px solid var(--vino);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:10px;border:1px solid var(--vino);background:var(--vino);color:#fff;font-weight:600;min-height:44px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--vinoD)}
+.btn.sec{background:#fff;color:var(--vino)}
+.btn.sec:hover{background:var(--vinoBg)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--lineM);font-weight:500}
+.btn.ghost:hover{background:var(--bg)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.6;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.muted{color:var(--mut);font-size:13px}
+.msg{min-height:20px;font-size:13px;margin-top:10px;color:var(--err);font-weight:500}
+.pwbox{position:relative}
+.pwbox input{padding-right:48px}
+.pwver{position:absolute;right:2px;top:2px;width:44px;height:40px;border:0;background:none;border-radius:8px;font-size:12px;font-weight:600;color:var(--soft)}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;border:1px solid var(--lineM);color:var(--soft);background:#fff;white-space:nowrap}
+.badge.vino{color:var(--vino);border-color:var(--vino);background:var(--vinoBg)}
+.badge.warn{color:var(--warn);border-color:var(--warnBd);background:var(--warnBg)}
+.badge.ok{color:var(--ok);border-color:var(--okBd);background:var(--okBg)}
+[hidden]{display:none!important}
+
+/* Acceso */
+.pant{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.pant .caja{width:min(94vw,390px)}
+.marca{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px;text-align:center}
+.marca .nom{font-weight:800;font-size:46px;letter-spacing:.14em;color:var(--vino);line-height:1}
+.marca .lema{font-size:13px;color:var(--soft);font-weight:500}
+
+/* Estructura */
+header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top .fila{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.top .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:20px;color:var(--vino)}
+.wm{display:inline-flex;align-items:baseline;line-height:1}
+.wm .xl{width:.7em;height:.7em;flex:none;margin-left:.02em}
+.top .esp{flex:1}
+.top .quien{font-size:13px;color:var(--soft);text-align:right;line-height:1.25}
+nav.tabs{max-width:1080px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:10px 12px;min-height:44px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;white-space:nowrap;font-size:14px}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected="true"]{color:var(--vino);border-bottom-color:var(--vino)}
+main{max-width:1080px;margin:0 auto;padding:16px 16px 60px}
+.vista{display:none}
+.vista.on{display:block}
+
+/* Buscar */
+.busca{position:relative}
+.busca input{font-size:16px;padding:13px 44px 13px 44px;border-radius:12px;min-height:52px}
+.busca svg{position:absolute;left:14px;top:16px;color:var(--soft)}
+.busca .limpia{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--soft);border-radius:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.chip{border:1px solid var(--lineM);background:#fff;border-radius:999px;padding:7px 14px;min-height:36px;font-size:13px;font-weight:600;color:var(--soft)}
+.chip:hover{border-color:var(--vino);color:var(--vino)}
+.chip[aria-pressed="true"]{background:var(--vino);border-color:var(--vino);color:#fff}
+.chip .n{font-weight:500;opacity:.85}
+.cuenta{font-size:13px;color:var(--mut);margin:10px 2px}
+.res{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.it{padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.it:first-child{border-top:0}
+.it .cuerpo{flex:1;min-width:0}
+.it .tit{font-weight:600;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+.it .meta{font-size:12.5px;color:var(--mut);margin-top:3px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+.it .sum{margin:8px 0 0;padding:0 0 0 16px;font-size:13px;color:var(--soft)}
+.it .sum li{margin:3px 0;overflow-wrap:anywhere}
+.it .acc{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
+.it .nota{font-size:12.5px;color:var(--mut);margin-top:6px}
+mark{background:#fbe7a1;color:inherit;border-radius:3px;padding:0 1px}
+.vacio{padding:36px 20px;text-align:center;color:var(--soft)}
+.vacio b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.mas{display:flex;justify-content:center;padding:14px}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 2px 8px}
+.sec-t:first-child{margin-top:4px}
+
+/* BIBLIOLEX */
+.salas{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.bl-cab{display:flex;align-items:center;gap:14px;margin:2px 2px 14px}
+.bl-cab .xl{width:38px;height:38px;color:var(--vino);flex:none}
+.bl-cab h2{font-size:22px;letter-spacing:.1em;font-weight:800;line-height:1.1}
+.bl-cab p{font-size:13px;color:var(--mut);margin-top:2px}
+.bl-ir{display:flex;gap:6px 14px;flex-wrap:wrap;margin:0 2px 6px;font-size:13px}
+.bl-ir a{color:var(--vino);font-weight:600;text-decoration:none;padding:6px 0;min-height:32px;display:inline-flex;align-items:center}
+.bl-ir a:hover{text-decoration:underline}
+.bl-t{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:14px 2px 8px}
+.portadas{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 18px;margin:0 -4px 4px;scroll-snap-type:x proximity}
+.portada{position:relative;flex:none;width:140px;height:198px;border:0;border-radius:3px 9px 9px 3px;padding:20px 12px 16px 24px;display:flex;flex-direction:column;text-align:left;color:#f5e9c6;text-shadow:0 1px 0 rgba(0,0,0,.5);cursor:pointer;scroll-snap-align:start;
+  background-image:linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%,rgba(0,0,0,.22)),linear-gradient(90deg,rgba(0,0,0,.38) 0,rgba(0,0,0,.38) 9px,rgba(255,255,255,.14) 10px,rgba(0,0,0,0) 14px),var(--cuero);background-blend-mode:normal,normal,overlay;background-size:auto,auto,150px 150px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 0 14px rgba(0,0,0,.25),3px 4px 0 -1px #e9e2d2,4px 5px 0 -1px #b9b1a0,0 12px 20px rgba(40,25,15,.34);transition:transform .15s}
+.portada::after{content:"";position:absolute;inset:8px 8px 8px 17px;border:1.5px dashed rgba(236,217,160,.6);border-radius:2px 5px 5px 2px;pointer-events:none}
+.portada:hover,.portada:focus-visible{transform:translateY(-6px)}
+.portada:focus-visible{outline:3px solid var(--vino);outline-offset:3px}
+.portada .pt{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.portada .pn{font-size:12px;font-weight:700;line-height:1.3;margin-top:10px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow-wrap:break-word}
+.portada .pf{margin-top:auto;white-space:nowrap;font-size:10px;font-weight:600}
+.libreria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.mueble.ancho{grid-column:1/-1}
+.mueble{scroll-margin-top:110px;border-radius:6px;padding:14px;
+  background:linear-gradient(180deg,rgba(255,235,200,.08),rgba(0,0,0,.14)),var(--madera) 0 0/928px 504px;
+  box-shadow:inset 0 1px 0 rgba(255,240,215,.35),inset 0 0 0 1px rgba(0,0,0,.35),inset 0 -4px 0 rgba(0,0,0,.28),0 14px 26px rgba(40,25,15,.26)}
+.placa{display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:#33261a;border-radius:4px;padding:7px 12px;margin:0 auto 12px;
+  background:linear-gradient(180deg,#f0dfa8,#cdb271);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.35)}
+.placa h3{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0}
+.placa span{font-size:11.5px;font-weight:600;color:#4d3b22;white-space:nowrap}
+.estante{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 2px;padding:0 14px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 0 22px rgba(0,0,0,.35);
+  background:
+    radial-gradient(ellipse 70% 90px at 50% 0,rgba(255,214,150,.30),rgba(255,214,150,0)) 0 0/100% 226px repeat-y,
+    linear-gradient(to bottom,rgba(255,226,170,.85) 0,rgba(255,226,170,.85) 2px,rgba(10,6,4,.55) 2px,rgba(10,6,4,.40) 150px,rgba(10,6,4,.60) 212px,rgba(255,240,215,.55) 212px,rgba(255,240,215,.12) 213px,rgba(0,0,0,0) 216px,rgba(0,0,0,.22) 222px,rgba(0,0,0,.75) 222px,rgba(0,0,0,.55) 226px) 0 0/100% 226px repeat-y,
+    var(--madera) 300px 170px/928px 504px}
+.libro{height:212px;margin:0 0 14px;padding:0;border:0;background:none;display:flex;align-items:flex-end;cursor:pointer}
+.lomo{--g:#d8bd74;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);
+  padding:26px 4px;border-radius:4px 4px 1px 1px;color:#f5e9c6;text-shadow:0 1px 1px rgba(0,0,0,.6);font-size:10.5px;font-weight:600;line-height:1.25;letter-spacing:.02em;text-align:center;overflow:hidden;
+  background-image:
+    linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.05) 18%,rgba(255,255,255,.16) 62%,rgba(255,255,255,.04) 80%,rgba(0,0,0,.30)),
+    linear-gradient(to bottom,transparent 8px,var(--g) 8px,var(--g) 10px,transparent 10px,transparent 13px,var(--g) 13px,var(--g) 14px,transparent 14px,transparent 21px,rgba(0,0,0,.35) 21px,rgba(255,255,255,.16) 23px,transparent 25px,transparent calc(100% - 25px),rgba(255,255,255,.16) calc(100% - 23px),rgba(0,0,0,.35) calc(100% - 21px),transparent calc(100% - 21px),transparent calc(100% - 14px),var(--g) calc(100% - 14px),var(--g) calc(100% - 13px),transparent calc(100% - 13px),transparent calc(100% - 10px),var(--g) calc(100% - 10px),var(--g) calc(100% - 8px),transparent calc(100% - 8px)),
+    var(--cuero);
+  background-blend-mode:normal,normal,overlay;background-size:auto,auto,110px 110px;
+  box-shadow:0 3px 4px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.25);transition:transform .15s}
+.lomo .tj{background:#e9dcb8;color:#2c2016;text-shadow:none;padding:7px 3px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);font-weight:700}
+.libro:hover .lomo,.libro:focus-visible .lomo{transform:rotate(180deg) translateY(10px)}
+.libro:focus-visible{outline:none}
+.libro:focus-visible .lomo{outline:3px solid #fff;outline-offset:-3px}
+.c0{background-color:#7a2240}.c1{background-color:#22335a}.c2{background-color:#1f3d30}.c3{background-color:#551a26}
+.c4{background-color:#4d3626}.c5{background-color:#7c4320}.c6{background-color:#1c4650}.c7{background-color:#46284e}
+.lomo.per{--g:transparent;background-color:#efe6d0;color:#2c2016;text-shadow:none;background-blend-mode:normal,normal,multiply;padding:16px 4px;border-radius:1px}
+.lomo.per.fis{--g:#7D2342}
+.ficha h3{overflow-wrap:anywhere;line-height:1.3}
+.ficha .meta{font-size:12.5px;color:var(--mut);margin-top:8px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+.ficha .sum{margin:10px 0 0;padding:0 0 0 16px;font-size:13px;color:var(--soft)}
+.ficha .sum li{margin:4px 0;overflow-wrap:anywhere}
+.ficha .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ficha .acc .btn{flex:1}
+
+/* Documentos y reformas */
+textarea,select{width:100%;padding:10px 12px;border:1px solid var(--lineM);border-radius:9px;background:#fff;outline:none;min-height:44px;font-family:inherit;font-size:15px;color:var(--ink)}
+textarea{min-height:92px;resize:vertical;line-height:1.45}
+textarea:focus,select:focus{border-color:var(--vino);box-shadow:0 0 0 3px rgba(125,35,66,.22)}
+input[type=file]{padding:8px}
+.campos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.campos .todo{grid-column:1/-1}
+.opc{font-weight:500;color:var(--mut)}
+.ref{padding:14px 16px;border-top:1px solid var(--line)}
+.ref:first-child{border-top:0}
+.ref .tit{font-weight:700;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ref p{font-size:13.5px;color:var(--ink);margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ref p b{color:var(--soft);font-weight:600}
+.ref .pie{font-size:12.5px;color:var(--mut);margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ref .pie .esp{flex:1}
+.checks{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.checks label{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:var(--ink);min-height:36px;margin:0}
+.checks input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--vino)}
+#imprime{display:none}
+@media print{body>*:not(#imprime){display:none!important}#imprime{display:block;font-size:11pt;color:#000;white-space:pre-wrap;padding:0}#imprime h1{font-size:14pt;margin:0 0 12pt}#imprime h2{font-size:12pt;margin:14pt 0 4pt}}
+
+/* Estado y usuarios */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.dato .v{font-size:22px;font-weight:700;line-height:1.2;margin-top:2px}
+.dato .k{font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.usr{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.usr:first-child{border-top:0}
+.usr .d{flex:1;min-width:160px}
+.usr .d b{display:block}
+.fila2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.cargando{padding:40px 0;text-align:center;color:var(--soft)}
+
+/* Modal */
+.velo{position:fixed;inset:0;z-index:90;background:rgba(20,20,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.velo .card{width:min(94vw,430px);max-height:90vh;overflow:auto}
+.temp{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:700;letter-spacing:.08em;background:var(--bg);border:1px dashed var(--lineM);border-radius:10px;padding:12px;text-align:center;margin:12px 0;user-select:all}
+#aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:95;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:500;max-width:92vw;text-align:center}
+
+@media (max-width:640px){
+  .top .quien{display:none}
+  .it{flex-direction:column;gap:10px}
+  .it .acc{flex-direction:row;flex-wrap:wrap}
+  .it .acc .btn{flex:1}
+  .fila2{grid-template-columns:1fr}
+  main{padding:12px 12px 60px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Acceso -->
+<div class="pant" id="pLogin" hidden>
+  <div class="caja">
+    <div class="marca">
+      <div class="nom"><span class="wm" role="img" aria-label="A-LEX">A-LE<svg class="xl" viewBox="0 0 100 100" aria-hidden="true"><g clip-path="inset(0)"><path d="M50 62 Q37 22 -2 3M50 62 Q63 22 102 3M50 50 L10 108M50 50 L90 108" fill="none" stroke="currentColor" stroke-width="21"/></g></svg></span></div>
+      <div class="lema">Tu base del conocimiento fiscal Q. Roo</div>
+    </div>
+    <form class="card" id="fLogin" novalidate>
+      <label for="lgU">Usuario</label>
+      <input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="lgP" style="margin-top:12px">Contraseña</label>
+      <div class="pwbox"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="pwver" data-pw="lgP" aria-label="Mostrar u ocultar la contraseña">Ver</button></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:12px;font-weight:500;color:var(--ink)"><input type="checkbox" id="lgR" checked style="width:20px;min-height:20px;height:20px;accent-color:var(--vino)"> Mantener la sesión abierta en este dispositivo</label>
+      <button class="btn full" style="margin-top:14px" id="lgB">Entrar</button>
+      <p class="msg" id="lgMsg" role="alert"></p>
+    </form>
+    <form class="card" id="fCambio" hidden novalidate>
+      <h3 id="cpT">Crea tu contraseña</h3>
+      <p class="muted" id="cpS" style="margin-top:4px"></p>
+      <label for="cpA" id="cpL" style="margin-top:12px">Contraseña actual</label>
+      <div class="pwbox"><input id="cpA" type="password" autocomplete="current-password"><button type="button" class="pwver" data-pw="cpA" aria-label="Mostrar u ocultar la contraseña">Ver</button></div>
+      <label for="cpN1" style="margin-top:12px">Contraseña nueva</label>
+      <div class="pwbox"><input id="cpN1" type="password" autocomplete="new-password"><button type="button" class="pwver" data-pw="cpN1" aria-label="Mostrar u ocultar la contraseña">Ver</button></div>
+      <label for="cpN2" style="margin-top:12px">Repite la contraseña nueva</label>
+      <div class="pwbox"><input id="cpN2" type="password" autocomplete="new-password"><button type="button" class="pwver" data-pw="cpN2" aria-label="Mostrar u ocultar la contraseña">Ver</button></div>
+      <button class="btn full" style="margin-top:14px" id="cpB">Guardar contraseña</button>
+      <button type="button" class="btn ghost full" style="margin-top:8px" id="cpX" hidden>Cancelar</button>
+      <p class="msg" id="cpMsg" role="alert"></p>
+    </form>
+    <p class="muted" id="lgSrv" style="margin-top:10px;text-align:center"></p>
+  </div>
+</div>
+
+<!-- Candado con huella -->
+<div class="pant" id="pHuella" hidden>
+  <div class="caja">
+    <div class="marca">
+      <div class="nom"><span class="wm" role="img" aria-label="A-LEX">A-LE<svg class="xl" viewBox="0 0 100 100" aria-hidden="true"><g clip-path="inset(0)"><path d="M50 62 Q37 22 -2 3M50 62 Q63 22 102 3M50 50 L10 108M50 50 L90 108" fill="none" stroke="currentColor" stroke-width="21"/></g></svg></span></div>
+      <div class="lema">Tu base del conocimiento fiscal Q. Roo</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <button class="btn full" id="huB">Entrar con huella</button>
+      <button class="btn ghost full" style="margin-top:10px" id="huP">Entrar con contraseña</button>
+      <p class="msg" id="huMsg" role="alert"></p>
+    </div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="fila">
+      <div class="logo"><span class="wm" role="img" aria-label="A-LEX">A-LE<svg class="xl" viewBox="0 0 100 100" aria-hidden="true"><g clip-path="inset(0)"><path d="M50 62 Q37 22 -2 3M50 62 Q63 22 102 3M50 50 L10 108M50 50 L90 108" fill="none" stroke="currentColor" stroke-width="21"/></g></svg></span></div>
+      <div class="esp"></div>
+      <div class="quien" id="quien"></div>
+      <button class="btn ghost sm" id="bCuenta">Mi cuenta</button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" data-v="buscar" aria-selected="true">Buscar</button>
+      <button role="tab" data-v="biblio" aria-selected="false">BIBLIOLEX</button>
+      <button role="tab" data-v="nuevo" aria-selected="false">Lo nuevo</button>
+      <button role="tab" data-v="docs" aria-selected="false">Documentos</button>
+      <button role="tab" data-v="reformas" aria-selected="false" data-equipo hidden>Reformas</button>
+      <button role="tab" data-v="estado" aria-selected="false" data-admin hidden>Estado</button>
+      <button role="tab" data-v="usuarios" aria-selected="false" data-admin hidden>Usuarios</button>
+    </nav>
+  </header>
+  <main>
+    <section class="vista on" id="v-buscar">
+      <div class="busca">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label for="q" style="position:absolute;left:-9999px">Buscar en el acervo</label>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Busca una ley, un acuerdo o un tema: nóminas, tenencia, decreto 296…">
+        <button class="limpia" id="qX" aria-label="Borrar la búsqueda" hidden>×</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Dónde buscar"></div>
+      <p class="cuenta" id="cuenta" aria-live="polite"></p>
+      <div id="lista"><div class="cargando">Cargando el acervo…</div></div>
+    </section>
+    <section class="vista" id="v-biblio"><div class="cargando">Cargando…</div></section>
+    <section class="vista" id="v-nuevo"><div class="cargando">Cargando…</div></section>
+    <section class="vista" id="v-docs"></section>
+    <section class="vista" id="v-reformas"></section>
+    <section class="vista" id="v-estado"></section>
+    <section class="vista" id="v-usuarios"></section>
+  </main>
+</div>
+
+<div id="modal"></div>
+<div id="aviso" role="status" hidden></div>
+<div id="imprime"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LS = { get(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+const API = String(window.ALEX_API_URL || "").trim();
+let SES = { token: LS.get("alex_token"), user: null };
+let D = null, cat = "todo", limite = 40;
+
+/* ---------- Servidor ---------- */
+async function api(action, payload){
+  let r;
+  try{
+    const res = await fetch(API, { method: "POST", body: JSON.stringify({ action, payload: payload || {}, token: SES.token }), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow" });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    r = await res.json();
+  }catch(e){
+    const er = new Error(navigator.onLine === false ? "No hay conexión a internet. Revisa tu red e intenta de nuevo." : "No se pudo conectar con el servidor. Intenta de nuevo en un momento.");
+    er.code = 0; throw er;
+  }
+  if(!r || !r.ok){
+    const er = new Error((r && r.error) || "Algo salió mal. Intenta de nuevo.");
+    er.code = r && r.code;
+    if(er.code === 401 && action !== "auth.login") salirLocal();
+    if(er.code === 428) verCambio();
+    throw er;
+  }
+  return r.data;
+}
+function aviso(t){ const a = $("#aviso"); a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.hidden = true, 3800); }
+
+/* ---------- Acceso ---------- */
+function verLogin(msg){ $("#app").hidden = true; $("#pHuella").hidden = true; $("#pLogin").hidden = false; $("#fLogin").hidden = false; $("#fCambio").hidden = true; $("#lgMsg").textContent = msg || ""; $("#lgP").value = ""; setTimeout(() => ($("#lgU").value ? $("#lgP") : $("#lgU")).focus(), 30); }
+function verCambio(voluntario){
+  $("#app").hidden = true; $("#pHuella").hidden = true; $("#pLogin").hidden = false; $("#fLogin").hidden = true; $("#fCambio").hidden = false; $("#cpMsg").textContent = "";
+  $("#cpT").textContent = voluntario ? "Cambiar mi contraseña" : "Crea tu contraseña";
+  $("#cpS").textContent = voluntario ? "Mínimo 8 caracteres, con letras y números." : "La temporal ya sirvió. Define la tuya: mínimo 8 caracteres, con letras y números.";
+  $("#cpL").textContent = voluntario ? "Contraseña actual" : "Contraseña actual (la temporal)";
+  $("#cpX").hidden = !voluntario;
+  if(voluntario) $("#cpA").value = $("#cpN1").value = $("#cpN2").value = "";
+  setTimeout(() => ($("#cpA").value ? $("#cpN1") : $("#cpA")).focus(), 30);
+}
+$("#cpX").addEventListener("click", () => { $("#pLogin").hidden = true; $("#app").hidden = false; });
+function salirLocal(){ SES = { token: "", user: null }; D = null; LS.del("alex_token"); verLogin("Tu sesión terminó. Vuelve a entrar."); }
+function ocupado(b, si, texto){ b.disabled = si; if(si){ b.dataset.t = b.textContent; b.textContent = texto; } else if(b.dataset.t){ b.textContent = b.dataset.t; } }
+
+$("#fLogin").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const usuario = $("#lgU").value.trim(), pass = $("#lgP").value, m = $("#lgMsg");
+  if(!usuario){ m.textContent = "Escribe tu usuario."; $("#lgU").focus(); return; }
+  if(!pass){ m.textContent = "Escribe tu contraseña."; $("#lgP").focus(); return; }
+  m.textContent = ""; ocupado($("#lgB"), true, "Entrando…");
+  try{
+    const d = await api("auth.login", { usuario, pass, recordar: $("#lgR").checked });
+    SES = { token: d.token, user: d.user };
+    if($("#lgR").checked) LS.set("alex_token", d.token); else LS.del("alex_token");
+    if(d.user.temporal){ $("#cpA").value = pass; verCambio(); }
+    else entrar();
+  }catch(e){ m.textContent = e.message; $("#lgP").select(); }
+  finally{ ocupado($("#lgB"), false); }
+});
+
+$("#fCambio").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const a = $("#cpA").value, n1 = $("#cpN1").value, n2 = $("#cpN2").value, m = $("#cpMsg");
+  if(!a){ m.textContent = "Escribe tu contraseña actual."; $("#cpA").focus(); return; }
+  if(n1.length < 8 || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(n1) || !/\d/.test(n1)){ m.textContent = "La contraseña nueva necesita al menos 8 caracteres, con letras y números."; $("#cpN1").focus(); return; }
+  if(n1 !== n2){ m.textContent = "Las dos contraseñas nuevas no coinciden."; $("#cpN2").focus(); return; }
+  m.textContent = ""; ocupado($("#cpB"), true, "Guardando…");
+  try{
+    const d = await api("auth.cambiar", { actual: a, nueva: n1 });
+    SES.user = d.user; $("#cpA").value = $("#cpN1").value = $("#cpN2").value = "";
+    aviso("Contraseña guardada."); entrar();
+  }catch(e){ if(e.code !== 401) m.textContent = e.message; }
+  finally{ ocupado($("#cpB"), false); }
+});
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".pwver"); if(!b) return;
+  const i = document.getElementById(b.dataset.pw); const ver = i.type === "password";
+  i.type = ver ? "text" : "password"; b.textContent = ver ? "Ocultar" : "Ver";
+});
+
+/* ---------- Huella (candado de este dispositivo) ---------- */
+const huellaDisponible = () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function activarHuella(){
+  const u = SES.user;
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    rp: { name: "A-LEX" },
+    user: { id: new TextEncoder().encode(u.id), name: u.usuario, displayName: u.nombre },
+    pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+    timeout: 60000, attestation: "none" } });
+  LS.set("alex_huella", b64(cred.rawId));
+  LS.set("alex_token", SES.token);
+}
+async function pedirHuella(){
+  await navigator.credentials.get({ publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    allowCredentials: [{ type: "public-key", id: deB64(LS.get("alex_huella")) }],
+    userVerification: "required", timeout: 60000 } });
+}
+$("#huB").addEventListener("click", async () => {
+  $("#huMsg").textContent = "";
+  try{ await pedirHuella(); $("#pHuella").hidden = true; arrancar(); }
+  catch(e){ $("#huMsg").textContent = "No se pudo leer la huella. Intenta de nuevo o entra con tu contraseña."; }
+});
+$("#huP").addEventListener("click", () => { SES.token = ""; LS.del("alex_token"); verLogin(""); });
+
+/* ---------- Arranque ---------- */
+async function arrancar(){
+  $("#pLogin").hidden = true; $("#app").hidden = false;
+  try{ await cargar(); }
+  catch(e){ if(e.code !== 401 && e.code !== 428){ $("#lista").innerHTML = '<div class="res"><div class="vacio"><b>No se pudo cargar el acervo</b>' + esc(e.message) + '<div style="margin-top:14px"><button class="btn sec" id="reint">Reintentar</button></div></div></div>'; $("#reint").onclick = arrancar; } }
+}
+function entrar(){ $("#pLogin").hidden = true; $("#app").hidden = false; $("#lista").innerHTML = '<div class="cargando">Cargando el acervo…</div>'; arrancar(); }
+
+async function cargar(){
+  D = await api("datos.todo");
+  SES.user = D.user;
+  const admin = D.user.rol === "admin";
+  document.querySelectorAll("[data-admin]").forEach(b => b.hidden = !admin);
+  const aporta = admin || D.user.rol === "equipo";
+  document.querySelectorAll("[data-equipo]").forEach(b => b.hidden = !aporta);
+  $("#quien").innerHTML = "<b>" + esc(D.user.nombre) + "</b><br>" + (admin ? "Administrador" : aporta ? "Equipo" : "Consulta");
+  D.docs = D.docs || []; D.reformas = D.reformas || [];
+  D.items = [].concat(
+    D.leyes.map(x => ({ c: "leyes", t: x.n, f: x.fecha, x, k: norm([x.n, x.tipo, x.decreto ? "decreto " + x.decreto : "", x.notas].join(" ")) })),
+    D.marco.map(x => ({ c: "marco", t: x.n, f: x.fecha, x, k: norm([x.n, x.sec].join(" ")) })),
+    D.docs.map(x => ({ c: "docs", t: x.n, f: x.fecha || String(x.subido || "").slice(0, 10), x, k: norm([x.n, x.tipo, x.num, x.notas, x.por].join(" ")) })),
+    D.poe.map(x => ({ c: "poe", t: "Periódico Oficial · " + x.ed, f: x.fecha, x, partes: String(x.sum || "").split(" | ").filter(Boolean), k: norm([x.ed, x.sum, "periodico oficial"].join(" ")) }))
+  );
+  pintarChips(); pintarLista(); pintarBiblio(); pintarNuevo(); pintarDocs(); if(aporta) pintarReformas(); if(admin){ pintarEstado(); }
+}
+
+/* ---------- Búsqueda ---------- */
+function norm(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+const CATS = [["todo", "Todo"], ["leyes", "Leyes y ordenamientos"], ["marco", "Marco legal SATQ"], ["docs", "Documentos del equipo"], ["poe", "Periódico Oficial"]];
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function fecha(s){ const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[3]) + " " + MESES[Number(m[2]) - 1] + " " + m[1] : ""; }
+function liga(u){ u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
+function tokens(){ return norm($("#q").value).split(/\s+/).filter(Boolean); }
+function filtra(c, tk){ return D.items.filter(i => (c === "todo" || i.c === c) && tk.every(t => i.k.indexOf(t) >= 0)); }
+function resalta(texto, tk){
+  if(!tk.length) return esc(texto);
+  const n = norm(texto); const marcas = new Array(texto.length).fill(false);
+  if(n.length !== texto.length) return esc(texto);
+  tk.forEach(t => { let p = 0; while((p = n.indexOf(t, p)) >= 0){ for(let j = p; j < p + t.length; j++) marcas[j] = true; p += t.length; } });
+  let out = "", abierto = false;
+  for(let i = 0; i < texto.length; i++){ if(marcas[i] && !abierto){ out += "<mark>"; abierto = true; } if(!marcas[i] && abierto){ out += "</mark>"; abierto = false; } out += esc(texto[i]); }
+  return out + (abierto ? "</mark>" : "");
+}
+function pintarChips(){
+  const tk = tokens();
+  $("#chips").innerHTML = CATS.map(([c, n]) => '<button class="chip" data-c="' + c + '" aria-pressed="' + (c === cat) + '">' + n + ' <span class="n">' + filtra(c, tk).length + '</span></button>').join("");
+}
+function acciones(x){
+  const d = liga(x.drive), u = liga(x.url); let h = "";
+  if(d) h += '<button class="btn sm" data-abrir="' + esc(d) + '">Abrir PDF</button>';
+  if(u) h += '<a class="btn sm ' + (d ? "ghost" : "sec") + '" href="' + esc(u) + '" target="_blank" rel="noopener">Fuente oficial</a>';
+  return h ? '<div class="acc">' + h + '</div>' : "";
+}
+function fila(i, tk){
+  const x = i.x; let meta = "", extra = "";
+  if(i.c === "leyes"){
+    meta = '<span class="badge">' + esc(x.tipo || "Ordenamiento") + '</span>' + (x.fecha ? '<span>Última reforma: ' + fecha(x.fecha) + '</span>' : "") + (x.decreto ? '<span>Decreto ' + esc(x.decreto) + '</span>' : "");
+    if(x.estado && x.estado !== "Vigente") meta += '<span class="badge warn">' + esc(x.estado) + '</span>';
+    if(!liga(x.drive) && !liga(x.url)) extra = '<p class="nota">Aún no hay archivo de este documento en el acervo.</p>';
+  } else if(i.c === "marco"){
+    meta = '<span class="badge">' + esc(x.sec || "Marco legal SATQ") + '</span>' + (x.fecha ? '<span>Actualización: ' + fecha(x.fecha) + '</span>' : "");
+    if(/^Ya no aparece/.test(x.estado || "")) meta += '<span class="badge warn">Ya no está en el sitio del SATQ</span>';
+  } else if(i.c === "docs"){
+    meta = '<span class="badge">' + esc(x.tipo || "Documento") + '</span>' + (x.num ? '<span>Núm. ' + esc(x.num) + '</span>' : "") + (x.fecha ? '<span>' + fecha(x.fecha) + '</span>' : "") + '<span>Colgó: ' + esc(x.por || "") + '</span>'; if(x.notas) extra = '<p class="nota">' + esc(x.notas) + '</p>';
+  } else {
+    meta = '<span class="badge">Periódico Oficial</span><span>' + fecha(x.fecha) + '</span>' + (x.rel ? '<span class="badge vino">Tema fiscal</span>' : "");
+    let partes = i.partes;
+    if(tk.length){ const todas = partes.filter(p => tk.every(t => norm(p).indexOf(t) >= 0)); const con = todas.length ? todas : partes.filter(p => tk.some(t => norm(p).indexOf(t) >= 0)); if(con.length) partes = con; }
+    const ver = partes.slice(0, tk.length ? 6 : 3), resto = i.partes.length - ver.length;
+    if(ver.length) extra = '<ul class="sum">' + ver.map(p => "<li>" + resalta(p, tk) + "</li>").join("") + (resto > 0 ? '<li class="muted" style="list-style:none;margin-left:-16px">y ' + resto + ' ' + (resto === 1 ? "publicación" : "publicaciones") + ' más en esta edición</li>' : "") + "</ul>";
+  }
+  return '<div class="it"><div class="cuerpo"><div class="tit">' + resalta(i.t, tk) + '</div><div class="meta">' + meta + '</div>' + extra + '</div>' + acciones(x) + '</div>';
+}
+function pintarLista(){
+  if(!D) return;
+  const tk = tokens(); let r = filtra(cat, tk);
+  if(!tk.length && cat === "todo") r = r.filter(i => i.c !== "marco");
+  if(cat !== "leyes" || tk.length) r = r.slice().sort((a, b) => (tk.length ? 0 : (a.c === "leyes" ? -1 : 0) - (b.c === "leyes" ? -1 : 0)) || String(b.f).localeCompare(String(a.f)));
+  $("#qX").hidden = !$("#q").value;
+  const total = r.length, nombre = CATS.find(c => c[0] === cat)[1];
+  if(!total){
+    $("#cuenta").textContent = "";
+    $("#lista").innerHTML = '<div class="res"><div class="vacio"><b>Sin resultados' + (tk.length ? ' para "' + esc($("#q").value.trim()) + '"' : "") + '</b>' + (cat !== "todo" ? 'Prueba en "Todo" o con menos palabras.' : 'Prueba con menos palabras o con otro término (por ejemplo, el número de decreto).') + '</div></div>';
+    return;
+  }
+  $("#cuenta").textContent = tk.length ? total + " resultado" + (total === 1 ? "" : "s") + (cat === "todo" ? "" : " en " + nombre) : (cat === "todo" ? "Leyes del acervo y ediciones recientes del Periódico Oficial. El marco legal del SATQ (" + D.marco.length + " documentos) aparece al buscar o en su filtro." : total + " documento" + (total === 1 ? "" : "s") + " en " + nombre);
+  $("#lista").innerHTML = '<div class="res">' + r.slice(0, limite).map(i => fila(i, tk)).join("") + '</div>' + (total > limite ? '<div class="mas"><button class="btn sec" id="mas">Mostrar ' + Math.min(40, total - limite) + ' más</button></div>' : "");
+  const m = $("#mas"); if(m) m.onclick = () => { limite += 40; pintarLista(); };
+}
+let tq;
+$("#q").addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(() => { limite = 40; pintarChips(); pintarLista(); }, 120); });
+$("#qX").addEventListener("click", () => { $("#q").value = ""; limite = 40; pintarChips(); pintarLista(); $("#q").focus(); });
+$("#chips").addEventListener("click", ev => { const b = ev.target.closest(".chip"); if(!b) return; cat = b.dataset.c; limite = 40; pintarChips(); pintarLista(); });
+document.addEventListener("keydown", ev => { if(ev.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !$("#app").hidden){ ev.preventDefault(); ir("buscar"); $("#q").focus(); } });
+
+/* ---------- Lo nuevo ---------- */
+function pintarNuevo(){
+  const por = (c, n) => D.items.filter(i => i.c === c && i.f).sort((a, b) => String(b.f).localeCompare(String(a.f))).slice(0, n);
+  const bloque = (titulo, nota, arr, vacio) => '<div class="sec-t"><h2>' + titulo + '</h2><span class="muted">' + nota + '</span></div>' + (arr.length ? '<div class="res">' + arr.map(i => fila(i, [])).join("") + '</div>' : '<div class="res"><div class="vacio">' + vacio + '</div></div>');
+  $("#v-nuevo").innerHTML =
+    bloque("Periódico Oficial", "Ediciones más recientes", por("poe", 8), "<b>Aún no hay ediciones</b>Llegan cuando la computadora del administrador revisa el Periódico Oficial.") +
+    (D.docs.length ? bloque("Documentos del equipo", "Lo último que se colgó", D.items.filter(i => i.c === "docs").sort((a, b) => String(b.x.subido).localeCompare(String(a.x.subido))).slice(0, 6), "") : "") +
+    bloque("Leyes y ordenamientos", "Últimas reformas", por("leyes", 6), "<b>Sin leyes registradas</b>") +
+    bloque("Marco legal SATQ", "Últimas actualizaciones", por("marco", 8), "<b>Sin documentos del marco legal</b>") +
+    '<p class="muted" style="margin-top:16px">Datos al ' + esc(fecha(D.al) + (D.al ? ", " + D.al.slice(11) + " h" : "")) + '. <button class="btn ghost sm" id="recarga" style="margin-left:8px">Actualizar</button></p>';
+  $("#recarga").onclick = async ev => { const b = ev.target; ocupado(b, true, "Actualizando…"); try{ await cargar(); aviso("Acervo actualizado."); }catch(e){ ocupado(b, false); if(e.code !== 401 && e.code !== 428) aviso(e.message); } };
+}
+
+/* ---------- Abrir archivos por la app (con la sesión, sin compartir Drive) ---------- */
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-abrir]"); if(!b || b.disabled) return;
+  const w = window.open("", "_blank");
+  if(w){ try{ w.document.title = "A-LEX"; w.document.body.innerHTML = '<p style="font:16px system-ui;margin:40px;color:#444">Abriendo el documento…</p>'; }catch(e){} }
+  ocupado(b, true, "Abriendo…");
+  try{
+    const d = await api("archivo.abrir", { url: b.dataset.abrir });
+    const bin = atob(d.b64), bytes = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const u = URL.createObjectURL(new Blob([bytes], { type: d.mime }));
+    if(w && /^(application\/pdf|image\/)/.test(d.mime)) w.location.replace(u);
+    else { if(w) w.close(); const a = document.createElement("a"); a.href = u; a.download = d.nombre || "documento"; document.body.appendChild(a); a.click(); a.remove(); aviso("Documento descargado."); }
+    setTimeout(() => URL.revokeObjectURL(u), 300000);
+  }catch(e){ if(w) w.close(); if(e.code !== 401 && e.code !== 428) aviso(e.message); }
+  ocupado(b, false);
+});
+
+/* ---------- BIBLIOLEX ---------- */
+let sala = "leyes", LIBROS = [];
+const SALAS = [["leyes", "Leyes y ordenamientos"], ["marco", "Marco legal SATQ"], ["docs", "Documentos del equipo"], ["poe", "Hemeroteca"]];
+const ORDEN_TIPO = ["constitucion", "codigo", "ley", "reglamento", "decreto", "acuerdo", "convenio", "lineamientos", "manual"];
+const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function hash(t){ let h = 2166136261; t = String(t); for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function plural(t){ t = String(t || "").trim(); if(!t) return "Otros ordenamientos"; if(/s$/i.test(t)) return t; return t + (/[aeiouáéíóú]$/i.test(t) ? "s" : "es"); }
+function enLomo(t, max){ t = String(t || "").replace(/\s+(del|para el|de el)\s+Estado( Libre y Soberano)? de Quintana Roo\.?$/i, "").trim(); return t.length > max ? t.slice(0, max - 1).replace(/[\s,.;:]+$/, "") + "…" : t; }
+function libro(i, color){
+  const n = LIBROS.push(i) - 1, h = hash(i.t);
+  if(i.c === "poe"){
+    const corto = String(i.x.ed || "").replace(/,\s*Tomo.*$/i, "").replace(/^Extraordinario/i, "Ext.").replace(/^Ordinario/i, "Ord.");
+    const f = String(i.x.fecha || "").match(/^\d{4}-(\d{2})-(\d{2})/);
+    return '<button class="libro" data-n="' + n + '" aria-label="' + esc(i.t + (i.f ? ", " + fecha(i.f) : "") + (i.x.rel ? ", tema fiscal" : "")) + '"><span class="lomo per' + (i.x.rel ? " fis" : "") + '" style="height:186px;width:30px">' + esc(corto + (f ? " · " + Number(f[2]) + " " + MESES[Number(f[1]) - 1] : "")) + '</span></button>';
+  }
+  const alto = 172 + (h % 5) * 9, ancho = 44 + ((h >>> 4) % 4) * 4, lineas = ancho >= 52 ? 3 : 2;
+  return '<button class="libro" data-n="' + n + '" aria-label="' + esc(i.t) + '"><span class="lomo c' + color + '" style="height:' + alto + 'px;width:' + ancho + 'px">' + ((h >>> 8) % 3 === 0 ? '<span class="tj">' : "") + esc(enLomo(i.t, lineas * Math.floor((alto - ((h >>> 8) % 3 === 0 ? 66 : 52)) / 6.3))) + ((h >>> 8) % 3 === 0 ? "</span>" : "") + '</span></button>';
+}
+function portada(i, color){
+  const n = LIBROS.push(i) - 1, x = i.x;
+  return '<button class="portada c' + color + '" data-n="' + n + '" aria-label="' + esc(i.t) + '"><span class="pt">' + esc(i.c === "leyes" ? (x.tipo || "Ordenamiento") : i.c === "docs" ? (x.tipo || "Documento") : (x.sec || "Marco legal")) + '</span><span class="pn">' + esc(enLomo(i.t, 400)) + '</span>' + (i.f ? '<span class="pf">' + fecha(i.f) + '</span>' : "") + '</button>';
+}
+function mueble(id, titulo, nota, libros, ancho){
+  return '<section class="mueble' + (ancho ? " ancho" : "") + '" id="' + id + '" aria-label="' + esc(titulo) + '"><div class="placa"><h3>' + esc(titulo) + '</h3><span>' + esc(nota) + '</span></div><div class="estante">' + libros + '</div></section>';
+}
+function pintarBiblio(){
+  LIBROS = [];
+  const de = c => D.items.filter(i => i.c === c), alfa = (a, b) => a.t.localeCompare(b.t, "es", { numeric: true });
+  const cuantos = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+  let h = "", ir = "", mesa = "";
+  if(sala !== "poe"){
+    const rec = de(sala).filter(i => i.f).sort((a, b) => String(b.f).localeCompare(String(a.f))).slice(0, 8);
+    if(rec.length) mesa = '<h3 class="bl-t">' + (sala === "leyes" ? "Mesa de novedades · últimas reformas" : sala === "docs" ? "Mesa de novedades · lo último que colgó el equipo" : "Mesa de novedades · últimas actualizaciones") + '</h3><div class="portadas">' + rec.map(i => portada(i, hash(i.t) % 8)).join("") + '</div>';
+  }
+  if(sala === "poe"){
+    const meses = {};
+    de("poe").forEach(i => { const k = String(i.f || "").slice(0, 7) || "Sin fecha"; (meses[k] = meses[k] || []).push(i); });
+    Object.keys(meses).sort().reverse().forEach((k, n) => {
+      const m = k.match(/^(\d{4})-(\d{2})$/), tit = m ? MESES_L[Number(m[2]) - 1] + " " + m[1] : k;
+      h += mueble("bl-" + n, tit, cuantos(meses[k].length, "edición", "ediciones"), meses[k].sort((a, b) => String(b.f).localeCompare(String(a.f))).map(i => libro(i, 0)).join(""), true);
+    });
+    if(!h) h = '<div class="res"><div class="vacio"><b>La hemeroteca está vacía</b>Las ediciones del Periódico Oficial llegan cuando la computadora del administrador lo revisa.</div></div>';
+  } else {
+    const grupos = {};
+    de(sala).forEach(i => { const k = sala !== "marco" ? plural(i.x.tipo) : (String(i.x.sec || "").trim() || "Otros documentos"); (grupos[k] = grupos[k] || []).push(i); });
+    const peso = k => { const p = ORDEN_TIPO.findIndex(t => norm(k).indexOf(t) === 0); return p < 0 ? 99 : p; };
+    const claves = Object.keys(grupos).sort((a, b) => peso(a) - peso(b) || a.localeCompare(b, "es"));
+    claves.forEach((k, n) => {
+      h += mueble("bl-" + n, k, cuantos(grupos[k].length, "documento", "documentos"), grupos[k].sort(alfa).map(i => libro(i, sala === "leyes" ? n % 8 : hash(i.t) % 8)).join(""), grupos[k].length > 6);
+      ir += '<a href="#bl-' + n + '">' + esc(k) + '</a>';
+    });
+    if(!h) h = '<div class="res"><div class="vacio"><b>Este librero está vacío</b>Aún no hay documentos registrados en esta sala.</div></div>';
+  }
+  $("#v-biblio").innerHTML =
+    '<div class="bl-cab"><svg class="xl" viewBox="0 0 100 100" aria-hidden="true"><g clip-path="inset(0)"><path d="M50 62 Q37 22 -2 3M50 62 Q63 22 102 3M50 50 L10 108M50 50 L90 108" fill="none" stroke="currentColor" stroke-width="21"/></g></svg><div><h2>BIBLIOLEX</h2><p>La biblioteca del saber fiscal de Quintana Roo · ' + cuantos(de("leyes").length + de("marco").length, "documento", "documentos") + ' y ' + cuantos(de("poe").length, "edición", "ediciones") + '. Toca un libro para abrir su ficha.</p></div></div>' +
+    '<div class="salas" role="group" aria-label="Salas de la biblioteca">' + SALAS.map(s => '<button class="chip" data-s="' + s[0] + '" aria-pressed="' + (s[0] === sala) + '">' + s[1] + ' <span class="n">' + de(s[0]).length + '</span></button>').join("") + '</div>' +
+    mesa + (claveMuchas(ir) ? '<nav class="bl-ir" aria-label="Ir a un estante">' + ir + '</nav>' : "") + '<div class="libreria">' + h + '</div>';
+}
+function claveMuchas(ir){ return (ir.match(/<a /g) || []).length > 3; }
+function verFicha(i){
+  const x = i.x; let meta = "", extra = "";
+  if(i.c === "leyes"){
+    meta = '<span class="badge">' + esc(x.tipo || "Ordenamiento") + '</span>' + (x.fecha ? '<span>Última reforma: ' + fecha(x.fecha) + '</span>' : "") + (x.decreto ? '<span>Decreto ' + esc(x.decreto) + '</span>' : "") + (x.estado && x.estado !== "Vigente" ? '<span class="badge warn">' + esc(x.estado) + '</span>' : "");
+  } else if(i.c === "marco"){
+    meta = '<span class="badge">' + esc(x.sec || "Marco legal SATQ") + '</span>' + (x.fecha ? '<span>Actualización: ' + fecha(x.fecha) + '</span>' : "") + (/^Ya no aparece/.test(x.estado || "") ? '<span class="badge warn">Ya no está en el sitio del SATQ</span>' : "");
+  } else if(i.c === "docs"){
+    meta = '<span class="badge">' + esc(x.tipo || "Documento") + '</span>' + (x.num ? '<span>Núm. ' + esc(x.num) + '</span>' : "") + (x.fecha ? '<span>' + fecha(x.fecha) + '</span>' : "") + '<span>Colgó: ' + esc(x.por || "") + '</span>'; if(x.notas) extra = '<p class="muted" style="margin-top:8px;font-size:13px">' + esc(x.notas) + '</p>';
+  } else {
+    meta = '<span class="badge">Periódico Oficial</span><span>' + fecha(x.fecha) + '</span>' + (x.rel ? '<span class="badge vino">Tema fiscal</span>' : "");
+    if(i.partes.length) extra = '<ul class="sum">' + i.partes.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>";
+  }
+  const acc = acciones(x) || '<p class="muted" style="margin-top:12px;font-size:13px">Aún no hay archivo de este documento en el acervo.</p>';
+  abrirModal('<div class="ficha"><h3>' + esc(i.t) + '</h3><div class="meta">' + meta + '</div>' + extra + acc + '<button class="btn ghost full" data-cerrar data-foco style="margin-top:8px">Volver al librero</button></div>');
+}
+$("#v-biblio").addEventListener("click", ev => {
+  const s = ev.target.closest("[data-s]"); if(s){ sala = s.dataset.s; pintarBiblio(); const b = $('#v-biblio [data-s="' + sala + '"]'); if(b) b.focus(); return; }
+  const a = ev.target.closest(".bl-ir a"); if(a){ ev.preventDefault(); const m = document.getElementById(a.getAttribute("href").slice(1)); if(m){ m.scrollIntoView({ block: "start" }); const p = m.querySelector(".libro"); if(p) p.focus({ preventScroll: true }); } return; }
+  const l = ev.target.closest(".libro,.portada"); if(l && LIBROS[l.dataset.n]) verFicha(LIBROS[l.dataset.n]);
+});
+
+/* ---------- Documentos del equipo ---------- */
+const puedeAportar = () => D.user.rol === "admin" || D.user.rol === "equipo";
+const recargar = async () => { try{ await cargar(); }catch(e){ if(e.code !== 401 && e.code !== 428) aviso(e.message); } };
+function leerArchivo(f){ return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => mal(new Error("No se pudo leer el archivo.")); r.readAsDataURL(f); }); }
+let tipoDoc = "todos";
+function pintarDocs(){
+  const v = $("#v-docs"), ap = puedeAportar(), docs = D.items.filter(i => i.c === "docs").sort((a, b) => String(b.x.subido).localeCompare(String(a.x.subido)));
+  const tipos = D.tiposDoc || [], ver = docs.filter(i => tipoDoc === "todos" || i.x.tipo === tipoDoc);
+  v.innerHTML = '<div class="sec-t"><h2>Documentos del equipo</h2><span class="muted">' + docs.length + (docs.length === 1 ? " documento" : " documentos") + '</span></div>' +
+    '<p class="muted" style="margin:0 2px 12px">Circulares, oficios, criterios y demás documentos internos. También salen en Buscar y en BIBLIOLEX.</p>' +
+    (ap ? '<form class="card" id="fDoc" novalidate><h3 style="margin-bottom:12px">Colgar un documento</h3><div class="campos">' +
+      '<div><label for="dcT">Tipo</label><select id="dcT">' + tipos.map(t => "<option>" + esc(t) + "</option>").join("") + '</select></div>' +
+      '<div><label for="dcN">Número <span class="opc">(opcional)</span></label><input id="dcN" maxlength="60" autocomplete="off" placeholder="05-12/2024"></div>' +
+      '<div><label for="dcF">Fecha del documento <span class="opc">(opcional)</span></label><input id="dcF" type="date"></div>' +
+      '<div class="todo"><label for="dcTi">Título</label><input id="dcTi" maxlength="200" autocomplete="off" placeholder="Circular sobre registro de vehículos en arrendamiento"></div>' +
+      '<div class="todo"><label for="dcNo">Notas <span class="opc">(opcional)</span></label><input id="dcNo" maxlength="1000" autocomplete="off" placeholder="A quién va dirigida, qué deja sin efecto…"></div>' +
+      '<div class="todo"><label for="dcA">Archivo</label><input id="dcA" type="file" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png" aria-describedby="dcAy"><p class="muted" id="dcAy" style="margin-top:4px;font-size:12px">PDF, Word, Excel, PowerPoint o imagen. Máximo ' + (D.maxMb || 10) + ' MB.</p></div>' +
+      '</div><button class="btn" style="margin-top:12px" id="dcB">Colgar documento</button><p class="msg" id="dcMsg" role="alert"></p></form>' : "") +
+    (docs.length ? '<div class="chips" role="group" aria-label="Tipo de documento">' + [["todos", "Todos"]].concat(tipos.filter(t => docs.some(i => i.x.tipo === t)).map(t => [t, plural(t)])).map(t => '<button class="chip" data-td="' + esc(t[0]) + '" aria-pressed="' + (t[0] === tipoDoc) + '">' + esc(t[1]) + ' <span class="n">' + (t[0] === "todos" ? docs.length : docs.filter(i => i.x.tipo === t[0]).length) + '</span></button>').join("") + '</div>' : "") +
+    '<div class="res" style="margin-top:10px">' + (ver.length ? ver.map(i => '<div class="it"><div class="cuerpo"><div class="tit">' + esc(i.t) + '</div><div class="meta"><span class="badge">' + esc(i.x.tipo) + '</span>' + (i.x.num ? '<span>Núm. ' + esc(i.x.num) + '</span>' : "") + (i.x.fecha ? '<span>' + fecha(i.x.fecha) + '</span>' : "") + '<span>Colgó: ' + esc(i.x.por) + ', ' + fecha(i.x.subido) + '</span></div>' + (i.x.notas ? '<p class="nota">' + esc(i.x.notas) + '</p>' : "") + '</div><div class="acc">' + (liga(i.x.drive) ? '<button class="btn sm" data-abrir="' + esc(i.x.drive) + '">Abrir documento</button>' : "") + (D.user.rol === "admin" || i.x.usuario === D.user.usuario ? '<button class="btn ghost sm" data-qd="' + esc(i.x.id) + '" data-n="' + esc(i.t) + '">Quitar</button>' : "") + '</div></div>').join("")
+      : '<div class="vacio"><b>Aún no hay documentos</b>' + (ap ? "Cuelga la primera circular con el formulario de arriba." : "Aquí aparecerán las circulares y documentos que cuelgue el equipo.") + '</div>') + '</div>';
+  const f = $("#fDoc"); if(!f) return;
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault(); const m = $("#dcMsg"), a = $("#dcA").files[0], titulo = $("#dcTi").value.trim();
+    if(!titulo){ m.textContent = "Escribe el título del documento."; $("#dcTi").focus(); return; }
+    if(!a){ m.textContent = "Elige el archivo que vas a colgar."; $("#dcA").focus(); return; }
+    if(!/\.(pdf|docx|xlsx|pptx|jpe?g|png)$/i.test(a.name)){ m.textContent = "Solo se aceptan PDF, Word, Excel, PowerPoint o imágenes JPG y PNG."; return; }
+    if(a.size > (D.maxMb || 10) * 1048576){ m.textContent = "El archivo pesa " + (a.size / 1048576).toFixed(1) + " MB; el máximo es " + (D.maxMb || 10) + " MB."; return; }
+    m.textContent = ""; ocupado($("#dcB"), true, "Subiendo…");
+    try{ const b64 = await leerArchivo(a); await api("docs.subir", { tipo: $("#dcT").value, titulo, num: $("#dcN").value, fecha: $("#dcF").value, notas: $("#dcNo").value, nombre: a.name, b64 }); aviso("Documento colgado."); await recargar(); }
+    catch(e){ if($("#dcMsg")){ $("#dcMsg").textContent = e.message; ocupado($("#dcB"), false); } }
+  });
+}
+$("#v-docs").addEventListener("click", ev => {
+  const c = ev.target.closest("[data-td]"); if(c){ tipoDoc = c.dataset.td; pintarDocs(); return; }
+  const q = ev.target.closest("[data-qd]"); if(q) confirmar("¿Quitar \u201c" + q.dataset.n + "\u201d?", "Sale de A-LEX y su archivo va a la papelera de Drive, de donde se puede recuperar durante 30 días.", "Quitar documento", async () => { await api("docs.borrar", { id: q.dataset.qd }); aviso("Documento quitado."); await recargar(); });
+});
+
+/* ---------- Propuestas de reforma ---------- */
+let estRef = "todas", editaRef = null;
+const colorEstado = e => e === "Aceptada" ? "ok" : e === "Enviada a Procuraduría" ? "vino" : e === "Descartada" ? "" : "warn";
+function pintarReformas(){
+  const v = $("#v-reformas"), R = D.reformas.slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))), est = D.estadosRef || [];
+  const ver = R.filter(r => estRef === "todas" || r.estado === estRef), ed = editaRef && R.find(r => r.id === editaRef), admin = D.user.rol === "admin";
+  v.innerHTML = '<div class="sec-t"><h2>Propuestas de reforma</h2><button class="btn sec sm" id="rfC"' + (R.length ? "" : " disabled") + '>Armar compendio</button></div>' +
+    '<p class="muted" style="margin:0 2px 12px">Anota aquí lo que vayas detectando en el día a día. Cuando la Procuraduría Fiscal pida las reformas, el compendio ya está armado.</p>' +
+    '<form class="card" id="fRef" novalidate><h3 style="margin-bottom:12px">' + (ed ? "Corregir la propuesta" : "Señalar una reforma") + '</h3><div class="campos">' +
+    '<div><label for="rfO">Ordenamiento</label><input id="rfO" list="rfL" maxlength="200" autocomplete="off" placeholder="Ley de Hacienda" value="' + esc(ed ? ed.ord : "") + '"><datalist id="rfL">' + D.leyes.map(x => '<option value="' + esc(x.n) + '">').join("") + '</datalist></div>' +
+    '<div><label for="rfA">Artículo <span class="opc">(opcional)</span></label><input id="rfA" maxlength="80" autocomplete="off" placeholder="47, fracción II" value="' + esc(ed ? ed.art : "") + '"></div>' +
+    '<div class="todo"><label for="rfP">¿Qué problema hay?</label><textarea id="rfP" maxlength="3000" placeholder="Qué pasa hoy con esa disposición y a quién afecta">' + esc(ed ? ed.problema : "") + '</textarea></div>' +
+    '<div class="todo"><label for="rfS">¿Qué propones? <span class="opc">(opcional)</span></label><textarea id="rfS" maxlength="3000" placeholder="Cómo debería quedar o qué habría que agregar, quitar o aclarar">' + esc(ed ? ed.propuesta : "") + '</textarea></div>' +
+    '</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="rfB">' + (ed ? "Guardar cambios" : "Guardar propuesta") + '</button>' + (ed ? '<button type="button" class="btn ghost" id="rfX">Cancelar</button>' : "") + '</div><p class="msg" id="rfMsg" role="alert"></p></form>' +
+    (R.length ? '<div class="chips" role="group" aria-label="Estado">' + [["todas", "Todas"]].concat(est.map(e => [e, e])).map(e => '<button class="chip" data-er="' + esc(e[0]) + '" aria-pressed="' + (e[0] === estRef) + '">' + esc(e[1]) + ' <span class="n">' + (e[0] === "todas" ? R.length : R.filter(r => r.estado === e[0]).length) + '</span></button>').join("") + '</div>' : "") +
+    '<div class="res" style="margin-top:10px">' + (ver.length ? ver.map(r => { const mia = admin || r.usuario === D.user.usuario; return '<div class="ref"><div class="tit">' + esc(r.ord) + (r.art ? " · Art. " + esc(r.art) : "") + '<span class="badge ' + colorEstado(r.estado) + '">' + esc(r.estado) + '</span></div><p><b>Problema: </b>' + esc(r.problema) + '</p>' + (r.propuesta ? '<p><b>Propuesta: </b>' + esc(r.propuesta) + '</p>' : "") + (r.nota ? '<p><b>Seguimiento: </b>' + esc(r.nota) + '</p>' : "") +
+        '<div class="pie"><span>' + esc(r.autor) + ', ' + fecha(r.fecha) + '</span><span class="esp"></span>' + (admin ? '<button class="btn ghost sm" data-re="estado" data-id="' + esc(r.id) + '">Cambiar estado</button>' : "") + (mia ? '<button class="btn ghost sm" data-re="editar" data-id="' + esc(r.id) + '">Corregir</button><button class="btn ghost sm" data-re="borrar" data-id="' + esc(r.id) + '">Borrar</button>' : "") + '</div></div>'; }).join("")
+      : '<div class="vacio"><b>' + (R.length ? "Ninguna propuesta en este estado" : "Aún no hay propuestas") + '</b>' + (R.length ? "Elige otro estado arriba." : "Registra la primera con el formulario de arriba.") + '</div>') + '</div>';
+  $("#fRef").addEventListener("submit", async ev => {
+    ev.preventDefault(); const m = $("#rfMsg"), d = { ord: $("#rfO").value.trim(), art: $("#rfA").value.trim(), problema: $("#rfP").value.trim(), propuesta: $("#rfS").value.trim() };
+    if(!d.ord){ m.textContent = "Indica el ordenamiento (ley, código, reglamento o acuerdo)."; $("#rfO").focus(); return; }
+    if(!d.problema){ m.textContent = "Describe qué problema detectaste."; $("#rfP").focus(); return; }
+    m.textContent = ""; ocupado($("#rfB"), true, "Guardando…");
+    try{ if(editaRef){ d.id = editaRef; await api("reformas.editar", d); } else await api("reformas.crear", d); editaRef = null; aviso("Propuesta guardada."); await recargar(); }
+    catch(e){ if($("#rfMsg")){ $("#rfMsg").textContent = e.message; ocupado($("#rfB"), false); } }
+  });
+  if(ed) $("#rfX").onclick = () => { editaRef = null; pintarReformas(); };
+  $("#rfC").onclick = verCompendio;
+}
+$("#v-reformas").addEventListener("click", ev => {
+  const c = ev.target.closest("[data-er]"); if(c){ estRef = c.dataset.er; pintarReformas(); return; }
+  const b = ev.target.closest("[data-re]"); if(!b) return; const r = D.reformas.find(x => x.id === b.dataset.id); if(!r) return;
+  if(b.dataset.re === "editar"){ editaRef = r.id; pintarReformas(); $("#rfO").focus(); window.scrollTo(0, 0); }
+  if(b.dataset.re === "borrar") confirmar("¿Borrar esta propuesta?", r.ord + (r.art ? ", art. " + r.art : "") + ". Esta acción no se puede deshacer; si solo ya no procede, márcala como Descartada.", "Borrar propuesta", async () => { await api("reformas.borrar", { id: r.id }); aviso("Propuesta borrada."); await recargar(); });
+  if(b.dataset.re === "estado"){
+    abrirModal('<h3>Cambiar estado</h3><p class="muted" style="margin-top:4px">' + esc(r.ord + (r.art ? " · Art. " + r.art : "")) + '</p><div style="margin-top:12px"><label for="esS">Estado</label><select id="esS" data-foco>' + (D.estadosRef || []).map(e => '<option' + (e === r.estado ? " selected" : "") + '>' + esc(e) + '</option>').join("") + '</select></div><div style="margin-top:12px"><label for="esN">Seguimiento <span class="opc">(opcional)</span></label><textarea id="esN" maxlength="1000" placeholder="Oficio con el que se envió, por qué se descarta…">' + esc(r.nota || "") + '</textarea></div><p class="msg" id="esMsg" role="alert"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-cerrar>Cancelar</button><button class="btn" id="esB">Guardar estado</button></div>');
+    $("#esB").onclick = async ev2 => { ocupado(ev2.target, true, "Guardando…"); try{ await api("reformas.estado", { id: r.id, estado: $("#esS").value, nota: $("#esN").value }); cerrarModal(); aviso("Estado actualizado."); await recargar(); }catch(e){ if($("#esMsg")){ $("#esMsg").textContent = e.message; ocupado(ev2.target, false); } } };
+  }
+});
+function compendio(estados){
+  const R = D.reformas.filter(r => estados.indexOf(r.estado) >= 0), g = {};
+  R.forEach(r => (g[r.ord] = g[r.ord] || []).push(r));
+  const ords = Object.keys(g).sort((a, b) => a.localeCompare(b, "es"));
+  let txt = "PROPUESTAS DE REFORMA\nCompendio al " + fecha(D.al) + " · " + R.length + (R.length === 1 ? " propuesta" : " propuestas") + "\n", html = "<h1>Propuestas de reforma</h1><p>Compendio al " + esc(fecha(D.al)) + " · " + R.length + (R.length === 1 ? " propuesta" : " propuestas") + "</p>";
+  ords.forEach(o => {
+    txt += "\n" + o.toUpperCase() + "\n"; html += "<h2>" + esc(o) + "</h2>";
+    g[o].sort((a, b) => String(a.art).localeCompare(String(b.art), "es", { numeric: true })).forEach((r, n) => {
+      const b = (n + 1) + ". " + (r.art ? "Artículo " + r.art : "Sin artículo específico") + " [" + r.estado + "]\n   Problema: " + r.problema + (r.propuesta ? "\n   Propuesta: " + r.propuesta : "") + (r.nota ? "\n   Seguimiento: " + r.nota : "") + "\n   Registró: " + r.autor + ", " + fecha(r.fecha) + "\n";
+      txt += b; html += "<p>" + esc(b) + "</p>";
+    });
+  });
+  return { txt, html, n: R.length };
+}
+function verCompendio(){
+  const est = D.estadosRef || [];
+  abrirModal('<h3>Armar compendio</h3><p class="muted" style="margin-top:4px">Agrupa las propuestas por ordenamiento y artículo. Elige cuáles incluir.</p><div class="checks">' + est.map((e, n) => '<label><input type="checkbox" value="' + esc(e) + '"' + (n < 2 ? " checked" : "") + '>' + esc(e) + ' (' + D.reformas.filter(r => r.estado === e).length + ')</label>').join("") + '</div><p class="msg" id="cmMsg" role="alert"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-cerrar>Cerrar</button><button class="btn sec" id="cmP">Imprimir o guardar PDF</button><button class="btn" id="cmC" data-foco>Copiar texto</button></div>');
+  const arma = () => { const c = compendio(Array.from(document.querySelectorAll("#modal .checks input:checked")).map(i => i.value)); if(!c.n){ $("#cmMsg").textContent = "No hay propuestas en los estados elegidos."; return null; } $("#cmMsg").textContent = ""; return c; };
+  $("#cmC").onclick = async () => { const c = arma(); if(!c) return; try{ await navigator.clipboard.writeText(c.txt); aviso("Compendio copiado: " + c.n + (c.n === 1 ? " propuesta." : " propuestas.")); }catch(e){ $("#cmMsg").textContent = "No se pudo copiar. Usa Imprimir o guardar PDF."; } };
+  $("#cmP").onclick = () => { const c = arma(); if(!c) return; $("#imprime").innerHTML = c.html; window.print(); };
+}
+
+/* ---------- Estado (administrador) ---------- */
+function pintarEstado(){
+  const s = D.salud || {}; const dias = s.compu ? Math.floor((Date.now() - new Date(s.compu.replace(" ", "T") + ":00-05:00").getTime()) / 86400000) : null;
+  const dato = (k, v, nota, clase) => '<div class="card dato"><div class="k">' + k + '</div><div class="v">' + v + '</div><p class="muted" style="margin-top:4px">' + nota + '</p>' + (clase ? '<span class="badge ' + clase[0] + '" style="margin-top:8px">' + clase[1] + '</span>' : "") + '</div>';
+  $("#v-estado").innerHTML = '<div class="sec-t"><h2>Estado del acervo</h2><span class="muted">Datos al ' + esc(D.al.slice(11)) + ' h</span></div><div class="grid">' +
+    dato("Congreso del Estado", s.congreso ? esc(fecha(s.congreso)) : "Sin dato", "Última revisión de leyes. " + (s.leyesRevisar ? s.leyesRevisar + (s.leyesRevisar === 1 ? " renglón" : " renglones") + " por atender en la hoja." : "Nada por atender."), s.leyesRevisar ? ["warn", "Por atender: " + s.leyesRevisar] : ["ok", "Al corriente"]) +
+    dato("Marco legal SATQ", D.marco.length + " documentos", (s.marcoPendientes ? s.marcoPendientes + " por bajar. " : "") + (s.marcoRevisar ? s.marcoRevisar + " no se pudieron bajar." : "Todos descargados o en curso."), s.marcoRevisar ? ["warn", "Revisar: " + s.marcoRevisar] : s.marcoPendientes ? ["warn", "Bajando: " + s.marcoPendientes] : ["ok", "Al corriente"]) +
+    dato("Periódico Oficial", D.poe.length + " ediciones", "Tu computadora revisó por última vez: " + (s.compu ? esc(fecha(s.compu) + ", " + s.compu.slice(11) + " h") : "todavía no hay registro") + (s.compuDetalle ? ". " + esc(s.compuDetalle) + "." : "."), dias === null ? ["warn", "Sin revisión"] : dias >= 3 ? ["warn", "Hace " + dias + " días"] : ["ok", "Al corriente"]) +
+    '</div><p class="muted" style="margin-top:14px">El detalle de cada renglón está en la hoja "Índice del acervo SATQ".</p>';
+}
+
+/* ---------- Usuarios (administrador) ---------- */
+async function pintarUsuarios(){
+  const v = $("#v-usuarios"); v.innerHTML = '<div class="cargando">Cargando usuarios…</div>';
+  let us;
+  try{ us = (await api("usuarios.lista")).usuarios; }catch(e){ v.innerHTML = '<div class="res"><div class="vacio"><b>No se pudo cargar la lista</b>' + esc(e.message) + '</div></div>'; return; }
+  const consulta = us.filter(u => u.rol !== "admin");
+  v.innerHTML = '<div class="sec-t"><h2>Usuarios</h2><span class="muted">' + consulta.length + (consulta.length === 1 ? " persona" : " personas") + '</span></div>' +
+    '<div class="card"><p class="muted">Tú das de alta a quien entra. Consulta: solo busca y abre documentos. Equipo: además cuelga documentos y registra propuestas de reforma.</p>' +
+    us.map(u => '<div class="usr"><div class="d"><b>' + esc(u.nombre) + '</b><span class="muted">' + esc(u.usuario) + ' · ' + (u.acceso ? "último acceso " + new Date(u.acceso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "aún no entra") + '</span></div>' +
+      '<span class="badge ' + (u.rol === "admin" ? "vino" : "") + '">' + (u.rol === "admin" ? "Administrador" : u.rol === "equipo" ? "Equipo" : "Consulta") + '</span>' +
+      (u.temporal ? '<span class="badge warn">Contraseña temporal</span>' : "") + (!u.activo ? '<span class="badge warn">Desactivado</span>' : "") +
+      (u.rol === "admin" ? "" : '<button class="btn ghost sm" data-u="rol" data-id="' + esc(u.id) + '" data-r="' + (u.rol === "equipo" ? "consulta" : "equipo") + '" data-n="' + esc(u.nombre) + '">' + (u.rol === "equipo" ? "Pasar a consulta" : "Pasar a equipo") + '</button><button class="btn ghost sm" data-u="reset" data-id="' + esc(u.id) + '" data-n="' + esc(u.nombre) + '">Nueva contraseña temporal</button><button class="btn ghost sm" data-u="activo" data-id="' + esc(u.id) + '" data-a="' + (u.activo ? "0" : "1") + '" data-n="' + esc(u.nombre) + '">' + (u.activo ? "Desactivar" : "Reactivar") + '</button><button class="btn ghost sm" data-u="borrar" data-id="' + esc(u.id) + '" data-n="' + esc(u.nombre) + '">Borrar</button>') + '</div>').join("") + '</div>' +
+    '<div class="sec-t"><h2>Dar de alta a alguien</h2></div><form class="card" id="fAlta" novalidate><div class="fila2"><div><label for="auN">Nombre completo</label><input id="auN" autocomplete="off" maxlength="80"></div><div><label for="auU">Usuario para entrar</label><input id="auU" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" aria-describedby="auAy"><p class="muted" id="auAy" style="margin-top:4px;font-size:12px">Minúsculas, números, punto o guion. Ejemplo: maria.lopez</p></div></div><div style="margin-top:12px;max-width:340px"><label for="auR">Permiso</label><select id="auR"><option value="consulta">Consulta: solo ver</option><option value="equipo">Equipo: ver y aportar</option></select></div><button class="btn" style="margin-top:12px" id="auB">Crear usuario</button><p class="msg" id="auMsg" role="alert"></p></form>';
+  $("#fAlta").addEventListener("submit", async ev => {
+    ev.preventDefault(); const nombre = $("#auN").value.trim(), usuario = $("#auU").value.trim().toLowerCase(), m = $("#auMsg");
+    if(!nombre){ m.textContent = "Escribe el nombre de la persona."; $("#auN").focus(); return; }
+    if(!/^[a-z0-9._-]{3,30}$/.test(usuario)){ m.textContent = "El usuario debe tener de 3 a 30 caracteres: minúsculas, números, punto o guion."; $("#auU").focus(); return; }
+    m.textContent = ""; ocupado($("#auB"), true, "Creando…");
+    try{ const d = await api("usuarios.crear", { nombre, usuario, rol: $("#auR").value }); await pintarUsuarios(); verTemporal(d.user, d.temporal); }
+    catch(e){ m.textContent = e.message; ocupado($("#auB"), false); }
+  });
+}
+$("#v-usuarios").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-u]"); if(!b) return; const id = b.dataset.id, n = b.dataset.n;
+  if(b.dataset.u === "rol"){ try{ await api("usuarios.rol", { id, rol: b.dataset.r }); aviso(n + (b.dataset.r === "equipo" ? " ya puede aportar." : " quedó en consulta.")); pintarUsuarios(); }catch(e){ aviso(e.message); } }
+  if(b.dataset.u === "reset") confirmar("¿Generar una contraseña temporal nueva para " + n + "?", "Su contraseña actual y sus sesiones abiertas dejan de servir.", "Generar contraseña", async () => { const d = await api("usuarios.reset", { id }); await pintarUsuarios(); verTemporal(d.user, d.temporal); });
+  if(b.dataset.u === "activo"){ const act = b.dataset.a === "1"; if(act){ try{ await api("usuarios.activo", { id, activo: true }); aviso(n + " puede entrar de nuevo."); pintarUsuarios(); }catch(e){ aviso(e.message); } } else confirmar("¿Desactivar a " + n + "?", "No podrá entrar hasta que lo reactives. No se borra nada.", "Desactivar", async () => { await api("usuarios.activo", { id, activo: false }); aviso(n + " quedó desactivado."); pintarUsuarios(); }); }
+  if(b.dataset.u === "borrar") confirmar("¿Borrar a " + n + "?", "Esta acción no se puede deshacer. Si solo quieres impedirle entrar por un tiempo, usa Desactivar.", "Borrar usuario", async () => { await api("usuarios.borrar", { id }); aviso("Usuario borrado."); pintarUsuarios(); });
+});
+
+/* ---------- Ventanas ---------- */
+function cerrarModal(){ $("#modal").innerHTML = ""; if(cerrarModal.foco){ try{ cerrarModal.foco.focus(); }catch(e){} cerrarModal.foco = null; } }
+function abrirModal(html){ cerrarModal.foco = document.activeElement; $("#modal").innerHTML = '<div class="velo" role="dialog" aria-modal="true"><div class="card">' + html + '</div></div>'; const f = $("#modal").querySelector("[data-foco]") || $("#modal").querySelector("button,input"); if(f) f.focus(); }
+document.addEventListener("keydown", ev => { if(ev.key === "Escape" && $("#modal").innerHTML) cerrarModal(); });
+$("#modal").addEventListener("click", ev => { if(ev.target.classList.contains("velo") || ev.target.closest("[data-cerrar]")) cerrarModal(); });
+function confirmar(titulo, texto, verbo, hacer){
+  abrirModal('<h3>' + esc(titulo) + '</h3><p class="muted" style="margin-top:6px">' + esc(texto) + '</p><p class="msg" id="cfMsg" role="alert"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap"><button class="btn ghost" data-cerrar data-foco>Cancelar</button><button class="btn" id="cfSi">' + esc(verbo) + '</button></div>');
+  $("#cfSi").onclick = async ev => { ocupado(ev.target, true, "Un momento…"); try{ await hacer(); if($("#cfSi")) cerrarModal(); }catch(e){ if($("#cfMsg")){ $("#cfMsg").textContent = e.message; ocupado(ev.target, false); } } };
+}
+function verTemporal(u, temp){
+  const texto = "Tu acceso a A-LEX:\nUsuario: " + u.usuario + "\nContraseña temporal: " + temp + "\n\nAl entrar, el sistema te pedirá crear tu propia contraseña.";
+  abrirModal('<h3>Contraseña temporal de ' + esc(u.nombre) + '</h3><p class="muted" style="margin-top:6px">Compártela con la persona. Solo se muestra esta vez.</p><p class="muted" style="margin-top:10px">Usuario: <b style="color:var(--ink)">' + esc(u.usuario) + '</b></p><div class="temp">' + esc(temp) + '</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sec" id="tpC" data-foco>Copiar mensaje</button><button class="btn" data-cerrar>Listo</button></div>');
+  $("#tpC").onclick = async () => { try{ await navigator.clipboard.writeText(texto); aviso("Mensaje copiado."); }catch(e){ aviso("No se pudo copiar. Selecciona la contraseña y cópiala a mano."); } };
+}
+function verCuenta(){
+  const u = SES.user, hu = huellaDisponible(), on = !!LS.get("alex_huella");
+  abrirModal('<h3>' + esc(u.nombre) + '</h3><p class="muted">' + esc(u.usuario) + ' · ' + (u.rol === "admin" ? "Administrador" : "Consulta") + '</p>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">' +
+    '<button class="btn ghost" id="cuP">Cambiar mi contraseña</button>' +
+    (hu ? '<button class="btn ghost" id="cuH">' + (on ? "Quitar la huella en este dispositivo" : "Entrar con huella en este dispositivo") + '</button>' : "") +
+    '<button class="btn sec" id="cuS">Cerrar sesión</button><button class="btn ghost" data-cerrar data-foco>Volver</button></div>' +
+    (hu ? '<p class="muted" style="margin-top:10px;font-size:12px">La huella desbloquea la sesión guardada en este dispositivo; tu contraseña sigue siendo la llave de la cuenta.</p>' : "") + '<p class="msg" id="cuMsg" role="alert"></p>');
+  $("#cuP").onclick = () => { cerrarModal.foco = null; cerrarModal(); verCambio(true); };
+  if(hu) $("#cuH").onclick = async () => { if(on){ LS.del("alex_huella"); aviso("Huella quitada de este dispositivo."); cerrarModal(); return; } try{ await activarHuella(); aviso("Listo: la próxima vez entras con tu huella."); cerrarModal(); }catch(e){ $("#cuMsg").textContent = "No se pudo activar la huella en este dispositivo."; } };
+  $("#cuS").onclick = async () => { try{ await api("auth.salir"); }catch(e){} cerrarModal(); SES = { token: "", user: null }; D = null; LS.del("alex_token"); LS.del("alex_huella"); verLogin(""); };
+}
+$("#bCuenta").addEventListener("click", verCuenta);
+
+/* ---------- Pestañas ---------- */
+function ir(v){
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+  document.querySelectorAll(".vista").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  if(v === "usuarios") pintarUsuarios();
+  window.scrollTo(0, 0);
+}
+document.querySelector("nav.tabs").addEventListener("click", ev => { const b = ev.target.closest("button"); if(b) ir(b.dataset.v); });
+
+/* ---------- Inicio ---------- */
+(function(){
+  if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if(!API){ verLogin("Falta configurar la dirección del servidor (config.js)."); $("#lgB").disabled = true; return; }
+  if(SES.token && LS.get("alex_huella") && huellaDisponible()){ $("#pHuella").hidden = false; setTimeout(() => $("#huB").focus(), 30); return; }
+  if(SES.token) arrancar(); else verLogin("");
+})();
+</script>
+</body>
+</html>
