@@ -159,6 +159,7 @@ mark{background:#fbe7a1;color:inherit;border-radius:3px;padding:0 1px}
 .lomo .tj{background:#e9dcb8;color:#2c2016;text-shadow:none;padding:7px 3px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);font-weight:700}
 .libro:hover .lomo,.libro:focus-visible .lomo{transform:rotate(180deg) translateY(10px)}
 .libro:focus-visible{outline:none}
+.libro.sin .lomo{filter:grayscale(.75) brightness(.8);opacity:.72}
 .libro:focus-visible .lomo{outline:3px solid #fff;outline-offset:-3px}
 .c0{background-color:#7a2240}.c1{background-color:#22335a}.c2{background-color:#1f3d30}.c3{background-color:#551a26}
 .c4{background-color:#4d3626}.c5{background-color:#7c4320}.c6{background-color:#1c4650}.c7{background-color:#46284e}
@@ -567,7 +568,8 @@ function libro(i, color){
     return '<button class="libro" data-n="' + n + '" aria-label="' + esc(i.t + (i.f ? ", " + fecha(i.f) : "") + (i.x.rel ? ", tema fiscal" : "")) + '"><span class="lomo per' + (i.x.rel ? " fis" : "") + '" style="height:186px;width:30px">' + esc(corto + (f ? " · " + Number(f[2]) + " " + MESES[Number(f[1]) - 1] : "")) + '</span></button>';
   }
   const alto = 172 + (h % 5) * 9, ancho = 44 + ((h >>> 4) % 4) * 4, lineas = ancho >= 52 ? 3 : 2;
-  return '<button class="libro" data-n="' + n + '" aria-label="' + esc(i.t) + '"><span class="lomo c' + color + '" style="height:' + alto + 'px;width:' + ancho + 'px">' + ((h >>> 8) % 3 === 0 ? '<span class="tj">' : "") + esc(enLomo(i.t, lineas * Math.floor((alto - ((h >>> 8) % 3 === 0 ? 66 : 52)) / 6.3))) + ((h >>> 8) % 3 === 0 ? "</span>" : "") + '</span></button>';
+  const sin = !(liga(i.x.drive) || liga(i.x.url));
+  return '<button class="libro' + (sin ? " sin" : "") + '" data-n="' + n + '" aria-label="' + esc(i.t + (sin ? ", sin archivo todavía" : "")) + '"><span class="lomo c' + color + '" style="height:' + alto + 'px;width:' + ancho + 'px">' + ((h >>> 8) % 3 === 0 ? '<span class="tj">' : "") + esc(enLomo(i.t, lineas * Math.floor((alto - ((h >>> 8) % 3 === 0 ? 66 : 52)) / 6.3))) + ((h >>> 8) % 3 === 0 ? "</span>" : "") + '</span></button>';
 }
 function portada(i, color){
   const n = LIBROS.push(i) - 1, x = i.x;
@@ -582,7 +584,7 @@ function pintarBiblio(){
   const cuantos = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
   let h = "", ir = "", mesa = "";
   if(sala !== "poe"){
-    const rec = de(sala).filter(i => i.f).sort((a, b) => String(b.f).localeCompare(String(a.f))).slice(0, 8);
+    const rec = de(sala).filter(i => i.f && (liga(i.x.drive) || liga(i.x.url))).sort((a, b) => String(b.f).localeCompare(String(a.f))).slice(0, 8);
     if(rec.length) mesa = '<h3 class="bl-t">' + (sala === "leyes" ? "Mesa de novedades · últimas reformas" : sala === "docs" ? "Mesa de novedades · lo último que colgó el equipo" : "Mesa de novedades · últimas actualizaciones") + '</h3><div class="portadas">' + rec.map(i => portada(i, hash(i.t) % 8)).join("") + '</div>';
   }
   if(sala === "poe"){
@@ -622,7 +624,7 @@ function verFicha(i){
     meta = '<span class="badge">Periódico Oficial</span><span>' + fecha(x.fecha) + '</span>' + (x.rel ? '<span class="badge vino">Tema fiscal</span>' : "");
     if(i.partes.length) extra = '<ul class="sum">' + i.partes.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>";
   }
-  const acc = acciones(x) || '<p class="muted" style="margin-top:12px;font-size:13px">Aún no hay archivo de este documento en el acervo.</p>';
+  const acc = acciones(x) || '<p class="muted" style="margin-top:12px;font-size:13px">Este ordenamiento está en la lista del acervo, pero todavía no tiene su PDF.' + (D.user.rol === "admin" ? " Mientras se agrega, puedes colgarlo en Documentos." : "") + '</p>';
   abrirModal('<div class="ficha"><h3>' + esc(i.t) + '</h3><div class="meta">' + meta + '</div>' + extra + acc + '<button class="btn ghost full" data-cerrar data-foco style="margin-top:8px">Volver al librero</button></div>');
 }
 $("#v-biblio").addEventListener("click", ev => {

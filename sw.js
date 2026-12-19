@@ -1,6 +1,6 @@
 /* ALEX — service worker: deja el cascarón instalado para abrir al instante;
    los datos SIEMPRE van al servidor (nunca se guardan aquí). */
-const CACHE = 'alex-v9';
+const CACHE = 'alex-v10';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './madera.jpg', './cuero.jpg',
   './iconos/icon-192.png', './iconos/icon-512.png', './iconos/icon-maskable-512.png', './iconos/apple-touch-icon.png'];
 self.addEventListener('install', ev => {
