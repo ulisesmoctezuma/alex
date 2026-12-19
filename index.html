@@ -193,6 +193,20 @@ input[type=file]{padding:8px}
 #imprime{display:none}
 @media print{body>*:not(#imprime){display:none!important}#imprime{display:block;font-size:11pt;color:#000;white-space:pre-wrap;padding:0}#imprime h1{font-size:14pt;margin:0 0 12pt}#imprime h2{font-size:12pt;margin:14pt 0 4pt}}
 
+/* Visor de documentos */
+#visor{position:fixed;inset:0;z-index:60;background:#2b2b33;display:flex;flex-direction:column}
+#visor[hidden]{display:none}
+.vz-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);min-height:56px}
+.vz-t{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-p{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.vz-z{width:44px;min-height:44px;border:1px solid var(--lineM);border-radius:9px;background:#fff;font-size:20px;font-weight:600;cursor:pointer;line-height:1}
+.vz-c{flex:1;overflow:auto;padding:14px 10px 40px;-webkit-overflow-scrolling:touch}
+.vz-pg{background:#fff;margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.45);position:relative}
+.vz-pg canvas,.vz-c img{display:block;width:100%;height:auto}
+.vz-c img{max-width:1000px;margin:0 auto;background:#fff}
+.vz-msg{color:#fff;text-align:center;margin:60px 20px;font-size:15px}
+@media (max-width:560px){.vz-p{display:none}.vz-bar .btn{padding-left:10px;padding-right:10px}}
+
 /* Estado y usuarios */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .dato .v{font-size:22px;font-weight:700;line-height:1.2;margin-top:2px}
@@ -314,6 +328,11 @@ input[type=file]{padding:8px}
 <div id="modal"></div>
 <div id="aviso" role="status" hidden></div>
 <div id="imprime"></div>
+<div id="visor" role="dialog" aria-modal="true" aria-label="Documento" hidden>
+  <div class="vz-bar"><button class="btn ghost sm" id="vzX">← Volver</button><div class="vz-t" id="vzT"></div><span class="vz-p" id="vzP" aria-live="polite"></span>
+    <button class="vz-z" id="vzMenos" aria-label="Reducir">−</button><button class="vz-z" id="vzMas" aria-label="Ampliar">+</button><button class="btn sec sm" id="vzD">Descargar</button></div>
+  <div class="vz-c" id="vzC" tabindex="0"></div>
+</div>
 
 <script>
 "use strict";
@@ -358,7 +377,7 @@ function verCambio(voluntario){
   setTimeout(() => ($("#cpA").value ? $("#cpN1") : $("#cpA")).focus(), 30);
 }
 $("#cpX").addEventListener("click", () => { $("#pLogin").hidden = true; $("#app").hidden = false; });
-function salirLocal(){ SES = { token: "", user: null }; D = null; LS.del("alex_token"); verLogin("Tu sesión terminó. Vuelve a entrar."); }
+function salirLocal(){ cerrarVisor(); SES = { token: "", user: null }; D = null; LS.del("alex_token"); verLogin("Tu sesión terminó. Vuelve a entrar."); }
 function ocupado(b, si, texto){ b.disabled = si; if(si){ b.dataset.t = b.textContent; b.textContent = texto; } else if(b.dataset.t){ b.textContent = b.dataset.t; } }
 
 $("#fLogin").addEventListener("submit", async ev => {
@@ -535,21 +554,66 @@ function pintarNuevo(){
   $("#recarga").onclick = async ev => { const b = ev.target; ocupado(b, true, "Actualizando…"); try{ await cargar(); aviso("Acervo actualizado."); }catch(e){ ocupado(b, false); if(e.code !== 401 && e.code !== 428) aviso(e.message); } };
 }
 
-/* ---------- Abrir archivos por la app (con la sesión, sin compartir Drive) ---------- */
+/* ---------- Abrir archivos dentro de la app (con la sesión, sin compartir Drive) ---------- */
+let pdfLib = null;
+const VZ = { url: "", nombre: "", doc: null, zoom: 1, obs: null, antes: null, base: null };
+function cargarPdfJs(){
+  return pdfLib || (pdfLib = new Promise((ok, mal) => { const sc = document.createElement("script"); sc.src = "lib/pdf.min.js";
+    sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js"; ok(window.pdfjsLib); };
+    sc.onerror = () => { pdfLib = null; mal(new Error("No se pudo cargar el visor.")); }; document.head.appendChild(sc); }));
+}
+function descargarVisor(){ const a = document.createElement("a"); a.href = VZ.url; a.download = VZ.nombre || "documento"; document.body.appendChild(a); a.click(); a.remove(); }
+function cerrarVisor(){
+  if($("#visor").hidden) return;
+  if(VZ.obs) VZ.obs.disconnect(); if(VZ.doc) VZ.doc.destroy(); VZ.obs = VZ.doc = null;
+  $("#vzC").innerHTML = ""; $("#visor").hidden = true; document.body.style.overflow = "";
+  const u = VZ.url; setTimeout(() => URL.revokeObjectURL(u), 1000);
+  if(VZ.antes && document.contains(VZ.antes)) VZ.antes.focus();
+}
+function pintarPaginas(){
+  const c = $("#vzC"), ancho = Math.min(1000, c.clientWidth - 20) * VZ.zoom, alto = ancho * VZ.base.h / VZ.base.w, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if(VZ.obs) VZ.obs.disconnect();
+  c.innerHTML = ""; const hechas = new Set();
+  VZ.obs = new IntersectionObserver(es => es.forEach(async e => {
+    const n = Number(e.target.dataset.n); if(!e.isIntersecting || hechas.has(n) || !VZ.doc) return; hechas.add(n);
+    try{ const pg = await VZ.doc.getPage(n), vp = pg.getViewport({ scale: ancho * dpr / pg.getViewport({ scale: 1 }).width });
+      const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      if(document.contains(e.target)){ e.target.style.height = "auto"; e.target.appendChild(cv); } }catch(err){ hechas.delete(n); }
+  }), { root: c, rootMargin: "800px 0px" });
+  for(let n = 1; n <= VZ.doc.numPages; n++){ const d = document.createElement("div"); d.className = "vz-pg"; d.dataset.n = n; d.style.width = ancho + "px"; d.style.height = alto + "px"; c.appendChild(d); VZ.obs.observe(d); }
+  c.onscroll = () => { $("#vzP").textContent = "Página " + Math.min(VZ.doc.numPages, Math.floor((c.scrollTop + c.clientHeight / 3) / (alto + 12)) + 1) + " de " + VZ.doc.numPages; };
+  c.onscroll();
+}
+async function abrirVisor(d, bytes, titulo, origen){
+  VZ.antes = origen || document.activeElement; VZ.nombre = d.nombre; VZ.zoom = 1; VZ.url = URL.createObjectURL(new Blob([bytes], { type: d.mime }));
+  $("#vzT").textContent = titulo || d.nombre || "Documento"; $("#vzP").textContent = "";
+  const c = $("#vzC"); c.innerHTML = '<p class="vz-msg">Abriendo el documento…</p>'; c.onscroll = null;
+  const esPdf = d.mime === "application/pdf"; $("#vzMenos").hidden = $("#vzMas").hidden = !esPdf;
+  $("#visor").hidden = false; document.body.style.overflow = "hidden"; $("#vzX").focus();
+  if(/^image\//.test(d.mime)){ c.innerHTML = ""; const im = document.createElement("img"); im.src = VZ.url; im.alt = titulo || ""; c.appendChild(im); return; }
+  if(!esPdf){ c.innerHTML = '<p class="vz-msg">Este tipo de archivo no se puede mostrar aquí. Usa Descargar para abrirlo en tu equipo.</p>'; return; }
+  try{
+    const lib = await cargarPdfJs(); VZ.doc = await lib.getDocument({ data: bytes.slice() }).promise;
+    const p1 = (await VZ.doc.getPage(1)).getViewport({ scale: 1 }); VZ.base = { w: p1.width, h: p1.height };
+    if($("#visor").hidden){ VZ.doc.destroy(); VZ.doc = null; return; }
+    pintarPaginas();
+  }catch(e){ c.innerHTML = '<p class="vz-msg">No se pudo mostrar el documento aquí. Usa Descargar para abrirlo en tu equipo.</p>'; }
+}
+$("#vzX").onclick = cerrarVisor; $("#vzD").onclick = descargarVisor;
+$("#vzMas").onclick = () => { if(VZ.doc && VZ.zoom < 2.4){ VZ.zoom = Math.round((VZ.zoom + 0.25) * 100) / 100; pintarPaginas(); } };
+$("#vzMenos").onclick = () => { if(VZ.doc && VZ.zoom > 0.5){ VZ.zoom = Math.round((VZ.zoom - 0.25) * 100) / 100; pintarPaginas(); } };
+document.addEventListener("keydown", ev => { if(ev.key === "Escape" && !$("#visor").hidden){ ev.stopPropagation(); cerrarVisor(); } }, true);
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-abrir]"); if(!b || b.disabled) return;
-  const w = window.open("", "_blank");
-  if(w){ try{ w.document.title = "A-LEX"; w.document.body.innerHTML = '<p style="font:16px system-ui;margin:40px;color:#444">Abriendo el documento…</p>'; }catch(e){} }
+  const it = b.closest(".it, .ficha"), titulo = it ? ((it.querySelector(".tit, h3") || {}).textContent || "") : "";
   ocupado(b, true, "Abriendo…");
   try{
     const d = await api("archivo.abrir", { url: b.dataset.abrir });
     const bin = atob(d.b64), bytes = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const u = URL.createObjectURL(new Blob([bytes], { type: d.mime }));
-    if(w && /^(application\/pdf|image\/)/.test(d.mime)) w.location.replace(u);
-    else { if(w) w.close(); const a = document.createElement("a"); a.href = u; a.download = d.nombre || "documento"; document.body.appendChild(a); a.click(); a.remove(); aviso("Documento descargado."); }
-    setTimeout(() => URL.revokeObjectURL(u), 300000);
-  }catch(e){ if(w) w.close(); if(e.code !== 401 && e.code !== 428) aviso(e.message); }
-  ocupado(b, false);
+    ocupado(b, false); if($("#modal").innerHTML) cerrarModal();
+    await abrirVisor(d, bytes, titulo.trim(), b);
+  }catch(e){ ocupado(b, false); if(e.code !== 401 && e.code !== 428) aviso(e.message); }
 });
 
 /* ---------- BIBLIOLEX ---------- */
