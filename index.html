@@ -541,12 +541,14 @@ function pintarChips(){
 }
 function acciones(x){
   const d = liga(x.drive), u = liga(x.url); let h = "";
-  const est = d && ESTR[idDrive(d)];
+  const est = d && estDe(x), viejo = est && est.id !== idDrive(d);
   if(est) h += '<button class="btn sm" data-leer="' + esc(est.id) + '">Leer por artículos</button>';
   if(d) h += '<button class="btn sm' + (est ? " sec" : "") + '" data-abrir="' + esc(d) + '">Abrir PDF</button>';
   if(u) h += '<a class="btn sm ' + (d ? "ghost" : "sec") + '" href="' + esc(u) + '" target="_blank" rel="noopener">Fuente oficial</a>';
-  return h ? '<div class="acc">' + h + '</div>' : "";
+  return h ? '<div class="acc">' + h + '</div>' + (viejo ? '<p class="nota">La lectura por artículos corresponde a la versión anterior a la última reforma; se está actualizando. El PDF sí es el vigente.</p>' : "") : "";
 }
+/* Si la revisión diaria sustituye el archivo en Drive, se localiza la estructura por el nombre del ordenamiento. */
+function estDe(x){ const id = idDrive(x && x.drive); if(!id) return null; if(ESTR[id]) return ESTR[id]; const n = norm(x.n); return n ? Object.values(ESTR).find(e => norm(e.titulo) === n) || null : null; }
 function fila(i, tk){
   const x = i.x; let meta = "", extra = "";
   if(i.c === "leyes"){
@@ -665,13 +667,13 @@ document.addEventListener("click", async ev => {
 });
 
 /* ---------- Temas relacionados con SATQ ---------- */
-function temaDe(x){ const id = idDrive(x && x.drive); return id ? D.temas.find(t => t.id === id) : null; }
+function temaDe(x){ const id = idDrive(x && x.drive); if(!id) return null; const t = D.temas.find(t => t.id === id); if(t) return t; const e = estDe(x), v = e && D.temas.find(t => t.id === e.id); return v ? Object.assign({}, v, { vieja: true }) : null; }
 function insigniaTema(t){ return t ? '<span class="badge ' + (t.rel === "Directa" ? "vino" : t.rel === "Indirecta" ? "warn" : "") + '">SATQ: ' + esc(t.rel === "Directa" ? "relación directa" : t.rel === "Indirecta" ? "relación indirecta" : "sin relación") + '</span>' : ""; }
 function bloqueTema(t){
   if(!t) return "";
   const f = (e, v) => v ? '<p><b>' + e + ' </b>' + esc(v) + '</p>' : "", admin = D.user.rol === "admin", val = t.estado === "Validada";
   return '<div class="tema"><div class="tema-t">Temas relacionados con SATQ ' + insigniaTema(t) + (val ? "" : '<span class="badge warn">Borrador sin validar</span>') + '</div>' +
-    f("", t.resumen) + f("Para el SATQ:", t.temas) + f("Fundamento:", t.fund) + f("Plazos:", t.plazos) + f("Relacionados:", t.relac) +
+    (t.vieja ? '<p class="nota">Ficha escrita sobre la versión anterior a la última reforma; revísala contra el texto vigente.</p>' : "") + f("", t.resumen) + f("Para el SATQ:", t.temas) + f("Fundamento:", t.fund) + f("Plazos:", t.plazos) + f("Relacionados:", t.relac) +
     '<div class="pie">' + (val ? '<span>Validó ' + esc(t.valido || "") + (t.fecha ? ", " + fecha(t.fecha) : "") + '</span>' : '<span>Análisis preliminar elaborado con IA; confírmalo contra el documento.</span>') +
     (admin ? '<button class="btn ghost sm" data-tv="' + esc(t.id) + '" data-val="' + (val ? "0" : "1") + '">' + (val ? "Quitar validación" : "Validar ficha") + '</button>' : "") + '</div></div>';
 }
@@ -735,7 +737,7 @@ async function abrirLector(id, art, apilar){
 function cerrarLector(){ $("#lector").hidden = true; document.body.style.overflow = ""; $("#lcIn").innerHTML = ""; $("#lcInd").innerHTML = ""; LC.doc = null; if(LC.antes && document.contains(LC.antes)) LC.antes.focus(); }
 function atrasLector(){ const p = LC.pila.pop(); if(p) abrirLector(p[0], p[1], false); else cerrarLector(); }
 $("#lcX").onclick = atrasLector;
-$("#lcPdf").onclick = ev => { const it = D.items.find(i => idDrive(i.x.drive) === LC.doc.id); if(it){ ev.target.dataset.abrir = it.x.drive; } };
+$("#lcPdf").onclick = ev => { const it = D.items.find(i => idDrive(i.x.drive) === LC.doc.id) || D.items.find(i => i.c === "leyes" && norm(i.t) === norm(LC.doc.titulo)); if(it){ ev.target.dataset.abrir = it.x.drive; } };
 let lcT = 0; $("#lcQ").addEventListener("input", ev => { clearTimeout(lcT); lcT = setTimeout(() => { if(!LC.doc) return; LC.q = ev.target.value; pintarLector(); $("#lcC").scrollTop = 0; }, 220); });
 $("#lector").addEventListener("click", ev => {
   const c = ev.target.closest("[data-ir]"); if(c){ if(c.dataset.ir === LC.doc.id){ if(LC.q){ LC.q = ""; $("#lcQ").value = ""; pintarLector(); } irArt(c.dataset.art); } else abrirLector(c.dataset.ir, c.dataset.art); return; }
