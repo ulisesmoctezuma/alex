@@ -207,6 +207,47 @@ input[type=file]{padding:8px}
 .vz-msg{color:#fff;text-align:center;margin:60px 20px;font-size:15px}
 @media (max-width:560px){.vz-p{display:none}.vz-bar .btn{padding-left:10px;padding-right:10px}}
 
+/* Temas relacionados con SATQ */
+.tema{border:1px solid var(--line);border-left:4px solid var(--vino);border-radius:8px;padding:12px 14px;margin-top:14px;background:#fff;text-align:left}
+.tema-t{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;font-weight:700;font-size:13px;margin-bottom:6px}
+.tema p{font-size:13px;line-height:1.5;margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere;color:var(--ink)}
+.tema p b{color:var(--soft);font-weight:700}
+.tema .pie{font-size:12px;color:var(--mut);margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Lector por artículos */
+#lector{position:fixed;inset:0;z-index:55;background:var(--bg,#f3f3f5);display:flex;flex-direction:column}
+#lector[hidden]{display:none}
+.lc-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);min-height:56px;flex-wrap:wrap}
+.lc-t{flex:1;min-width:140px;font-weight:700;font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lc-bar input{max-width:260px;min-width:150px;flex:1}
+.lc-cuerpo{flex:1;display:flex;min-height:0}
+.lc-ind{width:300px;flex:none;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:10px 8px 40px}
+.lc-ind .h{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:12px 6px 4px;line-height:1.3}
+.lc-ind .as{display:flex;flex-wrap:wrap;gap:4px;padding:0 4px}
+.lc-ind button{border:1px solid var(--lineM);background:#fff;border-radius:7px;min-width:36px;min-height:30px;padding:2px 6px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink)}
+.lc-ind button:hover,.lc-ind button:focus-visible{border-color:var(--vino);color:var(--vino);outline:none}
+.lc-ind button.rel{background:var(--vinoBg);border-color:var(--vino);color:var(--vino)}
+.lc-c{flex:1;overflow:auto;padding:16px 16px 80px;scroll-behavior:smooth}
+.lc-in{max-width:820px;margin:0 auto}
+.lc-rel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:13px}
+.lc-rel h3{font-size:13px;margin-bottom:6px}
+.lc-rel .f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.lc-ruta{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--vino);margin:22px 2px 8px}
+.art{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;scroll-margin-top:12px}
+.art.foco{border-color:var(--vino);box-shadow:0 0 0 3px rgba(125,35,66,.16)}
+.art h4{font-size:15px;font-weight:800;margin-bottom:8px}
+.art p{font-size:14.5px;line-height:1.6;margin:0 0 8px;overflow-wrap:anywhere}
+.art p.it2{padding-left:18px}
+.art details{margin-top:6px;font-size:12px;color:var(--mut)}
+.art details summary{cursor:pointer;min-height:28px}
+.art .rl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--soft)}
+.art .rl b{font-weight:700;margin-right:2px}
+.ch{display:inline-flex;align-items:center;border:1px solid var(--lineM);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:#fff;color:var(--ink);min-height:28px;line-height:1.2;text-align:left}
+button.ch{cursor:pointer;border-color:var(--vino);color:var(--vino);background:var(--vinoBg)}
+button.ch:hover,button.ch:focus-visible{background:var(--vino);color:#fff;outline:none}
+.lc-sel{display:none}
+@media (max-width:820px){.lc-ind{display:none}.lc-sel{display:block;width:100%;margin-bottom:12px}.lc-c{padding:12px 10px 80px}.art{padding:14px}}
+
 /* Estado y usuarios */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .dato .v{font-size:22px;font-weight:700;line-height:1.2;margin-top:2px}
@@ -328,6 +369,10 @@ input[type=file]{padding:8px}
 <div id="modal"></div>
 <div id="aviso" role="status" hidden></div>
 <div id="imprime"></div>
+<div id="lector" role="dialog" aria-modal="true" aria-label="Lectura por artículos" hidden>
+  <div class="lc-bar"><button class="btn ghost sm" id="lcX">← Volver</button><div class="lc-t" id="lcT"></div><input type="search" id="lcQ" placeholder="Buscar en este ordenamiento" aria-label="Buscar en este ordenamiento" autocomplete="off"><button class="btn sec sm" id="lcPdf">Abrir PDF</button></div>
+  <div class="lc-cuerpo"><nav class="lc-ind" id="lcInd" aria-label="Índice de artículos"></nav><div class="lc-c" id="lcC" tabindex="0"><div class="lc-in" id="lcIn"></div></div></div>
+</div>
 <div id="visor" role="dialog" aria-modal="true" aria-label="Documento" hidden>
   <div class="vz-bar"><button class="btn ghost sm" id="vzX">← Volver</button><div class="vz-t" id="vzT"></div><span class="vz-p" id="vzP" aria-live="polite"></span>
     <button class="vz-z" id="vzMenos" aria-label="Reducir">−</button><button class="vz-z" id="vzMas" aria-label="Ampliar">+</button><button class="btn sec sm" id="vzD">Descargar</button></div>
@@ -377,7 +422,7 @@ function verCambio(voluntario){
   setTimeout(() => ($("#cpA").value ? $("#cpN1") : $("#cpA")).focus(), 30);
 }
 $("#cpX").addEventListener("click", () => { $("#pLogin").hidden = true; $("#app").hidden = false; });
-function salirLocal(){ cerrarVisor(); SES = { token: "", user: null }; D = null; LS.del("alex_token"); verLogin("Tu sesión terminó. Vuelve a entrar."); }
+function salirLocal(){ cerrarVisor(); if(!$("#lector").hidden) cerrarLector(); SES = { token: "", user: null }; D = null; LS.del("alex_token"); verLogin("Tu sesión terminó. Vuelve a entrar."); }
 function ocupado(b, si, texto){ b.disabled = si; if(si){ b.dataset.t = b.textContent; b.textContent = texto; } else if(b.dataset.t){ b.textContent = b.dataset.t; } }
 
 $("#fLogin").addEventListener("submit", async ev => {
@@ -456,13 +501,14 @@ function entrar(){ $("#pLogin").hidden = true; $("#app").hidden = false; $("#lis
 
 async function cargar(){
   D = await api("datos.todo");
+  if(!Object.keys(ESTR).length){ try{ const r = await fetch("datos/indice.json"); if(r.ok) (await r.json()).forEach(e => { ESTR[e.id] = e; }); }catch(e){} }
   SES.user = D.user;
   const admin = D.user.rol === "admin";
   document.querySelectorAll("[data-admin]").forEach(b => b.hidden = !admin);
   const aporta = admin || D.user.rol === "equipo";
   document.querySelectorAll("[data-equipo]").forEach(b => b.hidden = !aporta);
   $("#quien").innerHTML = "<b>" + esc(D.user.nombre) + "</b><br>" + (admin ? "Administrador" : aporta ? "Equipo" : "Consulta");
-  D.docs = D.docs || []; D.reformas = D.reformas || [];
+  D.docs = D.docs || []; D.reformas = D.reformas || []; D.temas = D.temas || [];
   D.items = [].concat(
     D.leyes.map(x => ({ c: "leyes", t: x.n, f: x.fecha, x, k: norm([x.n, x.tipo, x.decreto ? "decreto " + x.decreto : "", x.notas].join(" ")) })),
     D.marco.map(x => ({ c: "marco", t: x.n, f: x.fecha, x, k: norm([x.n, x.sec].join(" ")) })),
@@ -495,7 +541,9 @@ function pintarChips(){
 }
 function acciones(x){
   const d = liga(x.drive), u = liga(x.url); let h = "";
-  if(d) h += '<button class="btn sm" data-abrir="' + esc(d) + '">Abrir PDF</button>';
+  const est = d && ESTR[idDrive(d)];
+  if(est) h += '<button class="btn sm" data-leer="' + esc(est.id) + '">Leer por artículos</button>';
+  if(d) h += '<button class="btn sm' + (est ? " sec" : "") + '" data-abrir="' + esc(d) + '">Abrir PDF</button>';
   if(u) h += '<a class="btn sm ' + (d ? "ghost" : "sec") + '" href="' + esc(u) + '" target="_blank" rel="noopener">Fuente oficial</a>';
   return h ? '<div class="acc">' + h + '</div>' : "";
 }
@@ -517,7 +565,7 @@ function fila(i, tk){
     const ver = partes.slice(0, tk.length ? 6 : 3), resto = i.partes.length - ver.length;
     if(ver.length) extra = '<ul class="sum">' + ver.map(p => "<li>" + resalta(p, tk) + "</li>").join("") + (resto > 0 ? '<li class="muted" style="list-style:none;margin-left:-16px">y ' + resto + ' ' + (resto === 1 ? "publicación" : "publicaciones") + ' más en esta edición</li>' : "") + "</ul>";
   }
-  return '<div class="it"><div class="cuerpo"><div class="tit">' + resalta(i.t, tk) + '</div><div class="meta">' + meta + '</div>' + extra + '</div>' + acciones(x) + '</div>';
+  return '<div class="it"><div class="cuerpo"><div class="tit">' + resalta(i.t, tk) + '</div><div class="meta">' + meta + insigniaTema(temaDe(x)) + '</div>' + extra + '</div>' + acciones(x) + '</div>';
 }
 function pintarLista(){
   if(!D) return;
@@ -616,6 +664,86 @@ document.addEventListener("click", async ev => {
   }catch(e){ ocupado(b, false); if(e.code !== 401 && e.code !== 428) aviso(e.message); }
 });
 
+/* ---------- Temas relacionados con SATQ ---------- */
+function temaDe(x){ const id = idDrive(x && x.drive); return id ? D.temas.find(t => t.id === id) : null; }
+function insigniaTema(t){ return t ? '<span class="badge ' + (t.rel === "Directa" ? "vino" : t.rel === "Indirecta" ? "warn" : "") + '">SATQ: ' + esc(t.rel === "Directa" ? "relación directa" : t.rel === "Indirecta" ? "relación indirecta" : "sin relación") + '</span>' : ""; }
+function bloqueTema(t){
+  if(!t) return "";
+  const f = (e, v) => v ? '<p><b>' + e + ' </b>' + esc(v) + '</p>' : "", admin = D.user.rol === "admin", val = t.estado === "Validada";
+  return '<div class="tema"><div class="tema-t">Temas relacionados con SATQ ' + insigniaTema(t) + (val ? "" : '<span class="badge warn">Borrador sin validar</span>') + '</div>' +
+    f("", t.resumen) + f("Para el SATQ:", t.temas) + f("Fundamento:", t.fund) + f("Plazos:", t.plazos) + f("Relacionados:", t.relac) +
+    '<div class="pie">' + (val ? '<span>Validó ' + esc(t.valido || "") + (t.fecha ? ", " + fecha(t.fecha) : "") + '</span>' : '<span>Análisis preliminar elaborado con IA; confírmalo contra el documento.</span>') +
+    (admin ? '<button class="btn ghost sm" data-tv="' + esc(t.id) + '" data-val="' + (val ? "0" : "1") + '">' + (val ? "Quitar validación" : "Validar ficha") + '</button>' : "") + '</div></div>';
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-tv]"); if(!b) return; ocupado(b, true, "Guardando…");
+  try{ await api("temas.validar", { id: b.dataset.tv, validada: b.dataset.val === "1" }); if($("#modal").innerHTML) cerrarModal(); aviso(b.dataset.val === "1" ? "Ficha validada." : "La ficha volvió a borrador."); await recargar(); }
+  catch(e){ ocupado(b, false); if(e.code !== 401 && e.code !== 428) aviso(e.message); }
+});
+
+/* ---------- Lectura por artículos y relaciones entre ordenamientos ---------- */
+const ESTR = {}, DOCS_E = {};
+const LC = { doc: null, art: "", pila: [], antes: null, q: "" };
+function idDrive(u){ const m = String(u || "").match(/\/d\/([A-Za-z0-9_-]+)/); return m ? m[1] : ""; }
+function corto(t){ return String(t || "").replace(/\s*,?\s+para el Ejercicio Fiscal/i, "").replace(/\s+(del|para el|en el) Estado( Libre y Soberano)? de Quintana Roo\.?/i, "").replace(/ del Gobierno$/i, "").trim(); }
+async function docE(id){ if(!DOCS_E[id]){ const r = await fetch("datos/" + encodeURIComponent(id) + ".json"); if(!r.ok) throw new Error("No se pudo cargar la estructura de este ordenamiento."); DOCS_E[id] = await r.json(); } return DOCS_E[id]; }
+function chipArt(d, a){ return '<button class="ch" data-ir="' + esc(d) + '" data-art="' + esc(a) + '">' + esc(corto((ESTR[d] || {}).titulo || "")) + (a ? " · art. " + esc(a) : "") + '</button>'; }
+function pintarArt(a, n, tk){
+  const ps = a.p.map(p => '<p' + (/^(?:[IVXLC]{1,7}\s?[.\-–]|[a-zñ]\)|\d{1,2}[.)]\s)/.test(p) ? ' class="it2"' : "") + '>' + resalta(p, tk) + '</p>').join("");
+  let cita = "", loc = "";
+  (a.c || []).forEach(c => { if(c.x) cita += '<span class="ch">' + esc(c.x) + (c.a.length ? ", art. " + esc(c.a.join(", ")) : "") + '</span>'; else if(c.a.length) c.a.forEach(i => { cita += c.d === LC.doc.id ? '<button class="ch" data-ir="' + esc(c.d) + '" data-art="' + esc(i) + '">art. ' + esc(i) + '</button>' : chipArt(c.d, i); }); else cita += chipArt(c.d, ""); });
+  (a.l || []).forEach(l => { loc += l[0] === LC.doc.id ? '<button class="ch" data-ir="' + esc(l[0]) + '" data-art="' + esc(l[1]) + '">art. ' + esc(l[1]) + '</button>' : chipArt(l[0], l[1]); });
+  return '<article class="art" id="art-' + n + '" data-a="' + esc(a.id) + '"><h4>Artículo ' + esc(a.id) + '</h4>' + ps +
+    (cita ? '<div class="rl"><b>Cita a:</b>' + cita + '</div>' : "") + (loc ? '<div class="rl"><b>Lo citan:</b>' + loc + '</div>' : "") +
+    (a.notas ? '<details><summary>Reformas a este artículo (' + a.notas.length + ')</summary>' + a.notas.map(x => "<div>" + esc(x) + "</div>").join("") + '</details>' : "") + '</article>';
+}
+function pintarLector(){
+  const doc = LC.doc, e = ESTR[doc.id] || {}, tk = norm(LC.q).split(/\s+/).filter(Boolean);
+  let h = "", ind = "", sel = '<option value="">Ir a un título o capítulo…</option>', ruta = null, n = 0, vistos = 0;
+  if(!tk.length){
+    const f = (o, txt) => { const ks = Object.keys(o || {}); return ks.length ? '<div class="f"><b>' + txt + '</b>' + ks.sort((a, b) => o[b] - o[a]).map(k => '<button class="ch" data-ir="' + esc(k) + '" data-art="">' + esc(corto((ESTR[k] || {}).titulo || "")) + ' (' + o[k] + ')</button>').join("") + '</div>' : ""; };
+    h += '<div class="lc-rel"><h3>' + esc(doc.titulo) + '</h3><div class="muted">' + doc.arts.length + ' artículos' + (doc.reforma ? ' · última reforma: ' + esc(doc.reforma) : "") + '. Texto estructurado para consulta; la versión oficial es el PDF.</div>' + f(e.cita, "Cita a:") + f(e.citan, "Lo citan:") + '</div>';
+  }
+  doc.arts.forEach((a, i) => {
+    const r = a.ruta.join(" › ");
+    if(tk.length && !tk.every(t => norm(a.p.join(" ") + " articulo " + a.id).indexOf(t) >= 0)) return;
+    vistos++;
+    if(r !== ruta){ ruta = r; n++; if(r){ h += '<div class="lc-ruta" id="lc-r' + n + '">' + esc(r) + '</div>'; sel += '<option value="lc-r' + n + '">' + esc(a.ruta[a.ruta.length - 1]).slice(0, 90) + '</option>'; } ind += (ind ? "</div>" : "") + '<div class="h">' + esc(a.ruta.join(" › ") || "Artículos") + '</div><div class="as">'; }
+    ind += '<button data-n="' + i + '"' + ((a.c || a.l) ? ' class="rel" title="Tiene relaciones"' : "") + '>' + esc(a.id) + '</button>';
+    h += pintarArt(a, i, tk);
+  });
+  if(!vistos) h += '<div class="res"><div class="vacio"><b>Ningún artículo coincide</b>Prueba con otra palabra o borra la búsqueda.</div></div>';
+  $("#lcIn").innerHTML = '<select class="lc-sel" id="lcSel" aria-label="Ir a un título o capítulo">' + sel + '</select>' + h;
+  $("#lcInd").innerHTML = ind + (ind ? "</div>" : "");
+  $("#lcSel").onchange = ev => { const el = document.getElementById(ev.target.value); if(el) el.scrollIntoView({ block: "start" }); };
+}
+function irArt(id){
+  if(!id){ $("#lcC").scrollTop = 0; return; }
+  const n = LC.doc.arts.findIndex(a => a.id === id), el = n >= 0 && document.getElementById("art-" + n);
+  if(!el){ aviso("El artículo " + id + " no se encontró en la estructura; búscalo en el PDF."); return; }
+  document.querySelectorAll(".art.foco").forEach(x => x.classList.remove("foco")); el.classList.add("foco"); el.scrollIntoView({ block: "start" });
+}
+async function abrirLector(id, art, apilar){
+  try{
+    const doc = await docE(id);
+    if($("#lector").hidden){ LC.antes = document.activeElement; LC.pila = []; if($("#modal").innerHTML) cerrarModal(); }
+    else if(apilar !== false && LC.doc) LC.pila.push([LC.doc.id, (document.querySelector(".art.foco") || {}).dataset ? document.querySelector(".art.foco").dataset.a : ""]);
+    LC.doc = doc; LC.q = ""; $("#lcQ").value = ""; $("#lcT").textContent = doc.titulo;
+    $("#lector").hidden = false; document.body.style.overflow = "hidden"; pintarLector(); irArt(art || ""); $("#lcX").focus();
+  }catch(e){ aviso(e.message); }
+}
+function cerrarLector(){ $("#lector").hidden = true; document.body.style.overflow = ""; $("#lcIn").innerHTML = ""; $("#lcInd").innerHTML = ""; LC.doc = null; if(LC.antes && document.contains(LC.antes)) LC.antes.focus(); }
+function atrasLector(){ const p = LC.pila.pop(); if(p) abrirLector(p[0], p[1], false); else cerrarLector(); }
+$("#lcX").onclick = atrasLector;
+$("#lcPdf").onclick = ev => { const it = D.items.find(i => idDrive(i.x.drive) === LC.doc.id); if(it){ ev.target.dataset.abrir = it.x.drive; } };
+let lcT = 0; $("#lcQ").addEventListener("input", ev => { clearTimeout(lcT); lcT = setTimeout(() => { if(!LC.doc) return; LC.q = ev.target.value; pintarLector(); $("#lcC").scrollTop = 0; }, 220); });
+$("#lector").addEventListener("click", ev => {
+  const c = ev.target.closest("[data-ir]"); if(c){ if(c.dataset.ir === LC.doc.id){ if(LC.q){ LC.q = ""; $("#lcQ").value = ""; pintarLector(); } irArt(c.dataset.art); } else abrirLector(c.dataset.ir, c.dataset.art); return; }
+  const b = ev.target.closest("#lcInd button"); if(b){ const el = document.getElementById("art-" + b.dataset.n); if(el){ document.querySelectorAll(".art.foco").forEach(x => x.classList.remove("foco")); el.classList.add("foco"); el.scrollIntoView({ block: "start" }); } }
+});
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-leer]"); if(b) abrirLector(b.dataset.leer, ""); });
+document.addEventListener("keydown", ev => { if(ev.key === "Escape" && !$("#lector").hidden && $("#visor").hidden){ ev.stopPropagation(); atrasLector(); } }, true);
+
 /* ---------- BIBLIOLEX ---------- */
 let sala = "leyes", LIBROS = [];
 const SALAS = [["leyes", "Leyes y ordenamientos"], ["marco", "Marco legal SATQ"], ["docs", "Documentos del equipo"], ["poe", "Hemeroteca"]];
@@ -689,7 +817,7 @@ function verFicha(i){
     if(i.partes.length) extra = '<ul class="sum">' + i.partes.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>";
   }
   const acc = acciones(x) || '<p class="muted" style="margin-top:12px;font-size:13px">Este ordenamiento está en la lista del acervo, pero todavía no tiene su PDF.' + (D.user.rol === "admin" ? " Mientras se agrega, puedes colgarlo en Documentos." : "") + '</p>';
-  abrirModal('<div class="ficha"><h3>' + esc(i.t) + '</h3><div class="meta">' + meta + '</div>' + extra + acc + '<button class="btn ghost full" data-cerrar data-foco style="margin-top:8px">Volver al librero</button></div>');
+  abrirModal('<div class="ficha"><h3>' + esc(i.t) + '</h3><div class="meta">' + meta + insigniaTema(temaDe(x)) + '</div>' + extra + bloqueTema(temaDe(x)) + acc + '<button class="btn ghost full" data-cerrar data-foco style="margin-top:8px">Volver al librero</button></div>');
 }
 $("#v-biblio").addEventListener("click", ev => {
   const s = ev.target.closest("[data-s]"); if(s){ sala = s.dataset.s; pintarBiblio(); const b = $('#v-biblio [data-s="' + sala + '"]'); if(b) b.focus(); return; }
