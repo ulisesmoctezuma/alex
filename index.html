@@ -193,6 +193,11 @@ input[type=file]{padding:8px}
 #imprime{display:none}
 @media print{body>*:not(#imprime){display:none!important}#imprime{display:block;font-size:11pt;color:#000;white-space:pre-wrap;padding:0}#imprime h1{font-size:14pt;margin:0 0 12pt}#imprime h2{font-size:12pt;margin:14pt 0 4pt}}
 
+/* Circulares */
+.ci-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 12px;flex-wrap:wrap}
+.ci-num{display:block;font-size:12.5px;font-weight:700;color:var(--vino);margin-bottom:2px}
+.ci-anio{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--soft);margin:18px 2px 8px}
+
 /* Visor de documentos */
 #visor{position:fixed;inset:0;z-index:60;background:#2b2b33;display:flex;flex-direction:column}
 #visor[hidden]{display:none}
@@ -392,6 +397,7 @@ button.ch:hover,button.ch:focus-visible{background:var(--vino);color:#fff;outlin
       <button role="tab" data-v="biblio" aria-selected="false">BIBLIOLEX</button>
       <button role="tab" data-v="aula" aria-selected="false">AULA LEX</button>
       <button role="tab" data-v="nuevo" aria-selected="false">Lo nuevo</button>
+      <button role="tab" data-v="circ" aria-selected="false">Circulares</button>
       <button role="tab" data-v="docs" aria-selected="false">Documentos</button>
       <button role="tab" data-v="reformas" aria-selected="false" data-equipo hidden>Reformas</button>
       <button role="tab" data-v="estado" aria-selected="false" data-admin hidden>Estado</button>
@@ -413,6 +419,7 @@ button.ch:hover,button.ch:focus-visible{background:var(--vino);color:#fff;outlin
     <section class="vista" id="v-biblio"><div class="cargando">Cargando…</div></section>
     <section class="vista" id="v-aula"><div class="cargando">Cargando…</div></section>
     <section class="vista" id="v-nuevo"><div class="cargando">Cargando…</div></section>
+    <section class="vista" id="v-circ"></section>
     <section class="vista" id="v-docs"></section>
     <section class="vista" id="v-reformas"></section>
     <section class="vista" id="v-estado"></section>
@@ -575,7 +582,7 @@ async function cargar(){
     D.docs.map(x => ({ c: "docs", t: x.n, f: x.fecha || String(x.subido || "").slice(0, 10), x, k: norm([x.n, x.tipo, x.num, x.notas, x.por].join(" ")) })),
     D.poe.map(x => ({ c: "poe", t: "Periódico Oficial · " + x.ed, f: x.fecha, x, partes: String(x.sum || "").split(" | ").filter(Boolean), k: norm([x.ed, x.sum, "periodico oficial"].join(" ")) }))
   );
-  pintarChips(); pintarLista(); pintarBiblio(); pintarAula(); pintarNuevo(); pintarDocs(); if(aporta) pintarReformas(); if(admin){ pintarEstado(); }
+  pintarChips(); pintarLista(); pintarBiblio(); pintarAula(); pintarNuevo(); pintarCirculares(); pintarDocs(); if(aporta) pintarReformas(); if(admin){ pintarEstado(); }
 }
 
 /* ---------- Búsqueda ---------- */
@@ -892,38 +899,110 @@ $("#v-biblio").addEventListener("click", ev => {
 const puedeAportar = () => D.user.rol === "admin" || D.user.rol === "equipo";
 const recargar = async () => { try{ await cargar(); }catch(e){ if(e.code !== 401 && e.code !== 428) aviso(e.message); } };
 function leerArchivo(f){ return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => mal(new Error("No se pudo leer el archivo.")); r.readAsDataURL(f); }); }
+function fallaArchivo(a){
+  if(!a) return "Elige el archivo que vas a colgar.";
+  if(!/\.(pdf|docx|xlsx|pptx|jpe?g|png)$/i.test(a.name)) return "Solo se aceptan PDF, Word, Excel, PowerPoint o imágenes JPG y PNG.";
+  if(a.size > (D.maxMb || 10) * 1048576) return "El archivo pesa " + (a.size / 1048576).toFixed(1) + " MB; el máximo es " + (D.maxMb || 10) + " MB.";
+  return "";
+}
+const puedeQuitar = x => D.user.rol === "admin" || x.usuario === D.user.usuario;
+function quitarDoc(id, nombre){ confirmar("¿Quitar \u201c" + nombre + "\u201d?", "Sale de A-LEX y su archivo va a la papelera de Drive, de donde se puede recuperar durante 30 días.", "Quitar documento", async () => { await api("docs.borrar", { id }); aviso("Documento quitado."); await recargar(); }); }
 let tipoDoc = "todos";
 function pintarDocs(){
-  const v = $("#v-docs"), ap = puedeAportar(), docs = D.items.filter(i => i.c === "docs").sort((a, b) => String(b.x.subido).localeCompare(String(a.x.subido)));
-  const tipos = D.tiposDoc || [], ver = docs.filter(i => tipoDoc === "todos" || i.x.tipo === tipoDoc);
+  const v = $("#v-docs"), ap = puedeAportar(), docs = D.items.filter(i => i.c === "docs" && !esCircular(i)).sort((a, b) => String(b.x.subido).localeCompare(String(a.x.subido)));
+  const tipos = (D.tiposDoc || []).filter(t => t !== T_CIRC), ver = docs.filter(i => tipoDoc === "todos" || i.x.tipo === tipoDoc);
   v.innerHTML = '<div class="sec-t"><h2>Documentos del equipo</h2><span class="muted">' + docs.length + (docs.length === 1 ? " documento" : " documentos") + '</span></div>' +
-    '<p class="muted" style="margin:0 2px 12px">Circulares, oficios, criterios y demás documentos internos. También salen en Buscar y en BIBLIOLEX.</p>' +
+    '<p class="muted" style="margin:0 2px 12px">Oficios, criterios y demás documentos internos. También salen en Buscar y en BIBLIOLEX. Las circulares tienen su propia sección. <button class="btn ghost sm" data-circ style="margin-left:4px">Ver circulares</button></p>' +
     (ap ? '<form class="card" id="fDoc" novalidate><h3 style="margin-bottom:12px">Colgar un documento</h3><div class="campos">' +
       '<div><label for="dcT">Tipo</label><select id="dcT">' + tipos.map(t => "<option>" + esc(t) + "</option>").join("") + '</select></div>' +
-      '<div><label for="dcN">Número <span class="opc">(opcional)</span></label><input id="dcN" maxlength="60" autocomplete="off" placeholder="05-12/2024"></div>' +
+      '<div><label for="dcN">Número <span class="opc">(opcional)</span></label><input id="dcN" maxlength="60" autocomplete="off" placeholder="DER/0123/2026"></div>' +
       '<div><label for="dcF">Fecha del documento <span class="opc">(opcional)</span></label><input id="dcF" type="date"></div>' +
-      '<div class="todo"><label for="dcTi">Título</label><input id="dcTi" maxlength="200" autocomplete="off" placeholder="Circular sobre registro de vehículos en arrendamiento"></div>' +
+      '<div class="todo"><label for="dcTi">Título</label><input id="dcTi" maxlength="200" autocomplete="off" placeholder="Criterio sobre registro de vehículos en arrendamiento"></div>' +
       '<div class="todo"><label for="dcNo">Notas <span class="opc">(opcional)</span></label><input id="dcNo" maxlength="1000" autocomplete="off" placeholder="A quién va dirigida, qué deja sin efecto…"></div>' +
       '<div class="todo"><label for="dcA">Archivo</label><input id="dcA" type="file" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png" aria-describedby="dcAy"><p class="muted" id="dcAy" style="margin-top:4px;font-size:12px">PDF, Word, Excel, PowerPoint o imagen. Máximo ' + (D.maxMb || 10) + ' MB.</p></div>' +
       '</div><button class="btn" style="margin-top:12px" id="dcB">Colgar documento</button><p class="msg" id="dcMsg" role="alert"></p></form>' : "") +
     (docs.length ? '<div class="chips" role="group" aria-label="Tipo de documento">' + [["todos", "Todos"]].concat(tipos.filter(t => docs.some(i => i.x.tipo === t)).map(t => [t, plural(t)])).map(t => '<button class="chip" data-td="' + esc(t[0]) + '" aria-pressed="' + (t[0] === tipoDoc) + '">' + esc(t[1]) + ' <span class="n">' + (t[0] === "todos" ? docs.length : docs.filter(i => i.x.tipo === t[0]).length) + '</span></button>').join("") + '</div>' : "") +
-    '<div class="res" style="margin-top:10px">' + (ver.length ? ver.map(i => '<div class="it"><div class="cuerpo"><div class="tit">' + esc(i.t) + '</div><div class="meta"><span class="badge">' + esc(i.x.tipo) + '</span>' + (i.x.num ? '<span>Núm. ' + esc(i.x.num) + '</span>' : "") + (i.x.fecha ? '<span>' + fecha(i.x.fecha) + '</span>' : "") + '<span>Colgó: ' + esc(i.x.por) + ', ' + fecha(i.x.subido) + '</span></div>' + (i.x.notas ? '<p class="nota">' + esc(i.x.notas) + '</p>' : "") + '</div><div class="acc">' + (liga(i.x.drive) ? '<button class="btn sm" data-abrir="' + esc(i.x.drive) + '">Abrir documento</button>' : "") + (D.user.rol === "admin" || i.x.usuario === D.user.usuario ? '<button class="btn ghost sm" data-qd="' + esc(i.x.id) + '" data-n="' + esc(i.t) + '">Quitar</button>' : "") + '</div></div>').join("")
-      : '<div class="vacio"><b>Aún no hay documentos</b>' + (ap ? "Cuelga la primera circular con el formulario de arriba." : "Aquí aparecerán las circulares y documentos que cuelgue el equipo.") + '</div>') + '</div>';
+    '<div class="res" style="margin-top:10px">' + (ver.length ? ver.map(i => '<div class="it"><div class="cuerpo"><div class="tit">' + esc(i.t) + '</div><div class="meta"><span class="badge">' + esc(i.x.tipo) + '</span>' + (i.x.num ? '<span>Núm. ' + esc(i.x.num) + '</span>' : "") + (i.x.fecha ? '<span>' + fecha(i.x.fecha) + '</span>' : "") + '<span>Colgó: ' + esc(i.x.por) + ', ' + fecha(i.x.subido) + '</span></div>' + (i.x.notas ? '<p class="nota">' + esc(i.x.notas) + '</p>' : "") + '</div><div class="acc">' + (liga(i.x.drive) ? '<button class="btn sm" data-abrir="' + esc(i.x.drive) + '">Abrir documento</button>' : "") + (puedeQuitar(i.x) ? '<button class="btn ghost sm" data-qd="' + esc(i.x.id) + '" data-n="' + esc(i.t) + '">Quitar</button>' : "") + '</div></div>').join("")
+      : '<div class="vacio"><b>Aún no hay documentos</b>' + (ap ? "Cuelga el primero con el formulario de arriba." : "Aquí aparecerán los documentos que cuelgue el equipo.") + '</div>') + '</div>';
   const f = $("#fDoc"); if(!f) return;
   f.addEventListener("submit", async ev => {
     ev.preventDefault(); const m = $("#dcMsg"), a = $("#dcA").files[0], titulo = $("#dcTi").value.trim();
     if(!titulo){ m.textContent = "Escribe el título del documento."; $("#dcTi").focus(); return; }
-    if(!a){ m.textContent = "Elige el archivo que vas a colgar."; $("#dcA").focus(); return; }
-    if(!/\.(pdf|docx|xlsx|pptx|jpe?g|png)$/i.test(a.name)){ m.textContent = "Solo se aceptan PDF, Word, Excel, PowerPoint o imágenes JPG y PNG."; return; }
-    if(a.size > (D.maxMb || 10) * 1048576){ m.textContent = "El archivo pesa " + (a.size / 1048576).toFixed(1) + " MB; el máximo es " + (D.maxMb || 10) + " MB."; return; }
+    const falla = fallaArchivo(a); if(falla){ m.textContent = falla; $("#dcA").focus(); return; }
     m.textContent = ""; ocupado($("#dcB"), true, "Subiendo…");
     try{ const b64 = await leerArchivo(a); await api("docs.subir", { tipo: $("#dcT").value, titulo, num: $("#dcN").value, fecha: $("#dcF").value, notas: $("#dcNo").value, nombre: a.name, b64 }); aviso("Documento colgado."); await recargar(); }
     catch(e){ if($("#dcMsg")){ $("#dcMsg").textContent = e.message; ocupado($("#dcB"), false); } }
   });
 }
 $("#v-docs").addEventListener("click", ev => {
+  if(ev.target.closest("[data-circ]")){ ir("circ"); return; }
   const c = ev.target.closest("[data-td]"); if(c){ tipoDoc = c.dataset.td; pintarDocs(); return; }
-  const q = ev.target.closest("[data-qd]"); if(q) confirmar("¿Quitar \u201c" + q.dataset.n + "\u201d?", "Sale de A-LEX y su archivo va a la papelera de Drive, de donde se puede recuperar durante 30 días.", "Quitar documento", async () => { await api("docs.borrar", { id: q.dataset.qd }); aviso("Documento quitado."); await recargar(); });
+  const q = ev.target.closest("[data-qd]"); if(q) quitarDoc(q.dataset.qd, q.dataset.n);
+});
+
+/* ---------- Circulares ----------
+   Son los documentos del equipo de tipo "Circular": mismo servidor y misma hoja, con su propia sección. */
+const T_CIRC = "Circular", esCircular = i => i.c === "docs" && i.x.tipo === T_CIRC;
+let anioCirc = "todos", qCirc = "";
+function anioDe(x){ const m = String(x.fecha || "").match(/^\d{4}/) || String(x.num || "").match(/20\d{2}/); return m ? m[0] : "Sin fecha"; }
+function pintarCirculares(){
+  const v = $("#v-circ"), n = D.items.filter(esCircular).length;
+  v.innerHTML = '<div class="ci-cab"><div><h2>Circulares</h2><p class="muted" style="margin-top:2px">Las circulares del SATQ, de la más reciente a la más antigua.</p></div>' + (puedeAportar() ? '<button class="btn" id="ciN" aria-expanded="false" aria-controls="fCirc">Colgar circular</button>' : "") + '</div>' +
+    (puedeAportar() ? '<form class="card" id="fCirc" hidden novalidate style="margin-bottom:14px"><h3 style="margin-bottom:12px">Colgar una circular</h3><div class="campos">' +
+      '<div><label for="ciNu">Número</label><input id="ciNu" maxlength="60" autocomplete="off" placeholder="05-12/2024" aria-describedby="ciNuA"><p class="muted" id="ciNuA" style="margin-top:4px;font-size:12px">Si no tiene, escribe S/N.</p></div>' +
+      '<div><label for="ciF">Fecha de la circular</label><input id="ciF" type="date"></div>' +
+      '<div class="todo"><label for="ciT">Asunto</label><input id="ciT" maxlength="200" autocomplete="off" placeholder="Registro de vehículos en arrendamiento"></div>' +
+      '<div class="todo"><label for="ciD">Qué instruye y a quién <span class="opc">(opcional)</span></label><textarea id="ciD" maxlength="1000" aria-describedby="ciDA"></textarea><p class="muted" id="ciDA" style="margin-top:4px;font-size:12px">Quién la emite, a quién va dirigida, desde cuándo aplica y si deja sin efecto otra. Con esto se encuentra al buscar.</p></div>' +
+      '<div class="todo"><label for="ciA">Archivo</label><input id="ciA" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png" aria-describedby="ciAA"><p class="muted" id="ciAA" style="margin-top:4px;font-size:12px">De preferencia el PDF firmado, que se lee dentro de A-LEX. Máximo ' + (D.maxMb || 10) + ' MB.</p></div>' +
+      '</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="ciB">Guardar circular</button><button type="button" class="btn ghost" id="ciX">Cancelar</button></div><p class="msg" id="ciMsg" role="alert"></p></form>' : "") +
+    (n ? '<div class="busca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label for="ciQ" style="position:absolute;left:-9999px">Buscar en las circulares</label><input id="ciQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Busca por número, asunto o tema" value="' + esc(qCirc) + '"></div>' : "") +
+    '<div id="ciL"></div>';
+  pintarListaCirc();
+  const q = $("#ciQ"); if(q) q.addEventListener("input", () => { qCirc = q.value; pintarListaCirc(); });
+  const f = $("#fCirc"); if(!f) return;
+  const abre = si => { f.hidden = !si; $("#ciN").setAttribute("aria-expanded", String(si)); if(si) $("#ciNu").focus(); else $("#ciN").focus(); };
+  $("#ciN").onclick = () => abre(f.hidden);
+  $("#ciX").onclick = () => { f.reset(); $("#ciMsg").textContent = ""; abre(false); };
+  let repetida = "";
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const m = $("#ciMsg"), num = $("#ciNu").value.trim(), fec = $("#ciF").value, titulo = $("#ciT").value.trim(), a = $("#ciA").files[0];
+    const falta = (t, id) => { m.textContent = t; $(id).focus(); };
+    if(!num) return falta("Escribe el número de la circular, o S/N si no tiene.", "#ciNu");
+    if(!fec) return falta("Indica la fecha de la circular.", "#ciF");
+    if(!titulo) return falta("Escribe el asunto de la circular.", "#ciT");
+    const fa = fallaArchivo(a); if(fa) return falta(fa, "#ciA");
+    const ya = !/^s\/?n$/i.test(num) && D.items.find(i => esCircular(i) && norm(i.x.num).replace(/\s/g, "") === norm(num).replace(/\s/g, ""));
+    if(ya && repetida !== num){ repetida = num; m.textContent = "Ya hay una circular " + num + ": " + ya.t + ". Si es otra, toca de nuevo Guardar circular."; return; }
+    m.textContent = ""; ocupado($("#ciB"), true, "Subiendo…");
+    try{
+      const b64 = await leerArchivo(a);
+      await api("docs.subir", { tipo: T_CIRC, titulo, num, fecha: fec, notas: $("#ciD").value.trim().replace(/\s*\n+\s*/g, " "), nombre: a.name, b64 });
+      anioCirc = "todos"; qCirc = ""; aviso("Circular colgada."); await recargar();
+    }catch(e){ if($("#ciMsg")){ $("#ciMsg").textContent = e.message; ocupado($("#ciB"), false); } }
+  });
+}
+function pintarListaCirc(){
+  const todas = D.items.filter(esCircular).sort((a, b) => String(b.x.fecha || "").localeCompare(String(a.x.fecha || "")) || String(b.x.num || "").localeCompare(String(a.x.num || ""), "es", { numeric: true }));
+  const tk = norm(qCirc).split(/\s+/).filter(Boolean), halladas = todas.filter(i => tk.every(t => i.k.indexOf(t) >= 0));
+  const anios = Array.from(new Set(todas.map(i => anioDe(i.x)))).sort((a, b) => a === "Sin fecha" ? 1 : b === "Sin fecha" ? -1 : b.localeCompare(a));
+  if(anioCirc !== "todos" && anios.indexOf(anioCirc) < 0) anioCirc = "todos";
+  const ver = halladas.filter(i => anioCirc === "todos" || anioDe(i.x) === anioCirc);
+  let h = anios.length > 1 ? '<div class="chips" role="group" aria-label="Año">' + [["todos", "Todas"]].concat(anios.map(a => [a, a])).map(a => '<button class="chip" data-ca="' + esc(a[0]) + '" aria-pressed="' + (a[0] === anioCirc) + '">' + esc(a[1]) + ' <span class="n">' + (a[0] === "todos" ? halladas.length : halladas.filter(i => anioDe(i.x) === a[0]).length) + '</span></button>').join("") + '</div>' : "";
+  h += '<p class="cuenta" aria-live="polite">' + (todas.length ? ver.length + (ver.length === 1 ? " circular" : " circulares") : "") + '</p>';
+  if(!todas.length) h += '<div class="res"><div class="vacio"><b>Aún no hay circulares</b>' + (puedeAportar() ? "Toca Colgar circular para subir la primera." : "Aquí aparecerán cuando el equipo las cuelgue.") + '</div></div>';
+  else if(!ver.length) h += '<div class="res"><div class="vacio"><b>Ninguna circular coincide</b>Prueba con otra palabra' + (anioCirc === "todos" ? "" : " o toca Todas") + '.</div></div>';
+  anios.forEach(a => {
+    const g = ver.filter(i => anioDe(i.x) === a); if(!g.length) return;
+    h += '<h3 class="ci-anio">' + esc(a) + '</h3><div class="res">' + g.map(i => { const x = i.x, nom = "Circular " + (x.num || "sin número");
+      return '<div class="it"><div class="cuerpo"><span class="ci-num">' + resalta(nom, tk) + '</span><div class="tit">' + resalta(i.t, tk) + '</div><div class="meta">' + (x.fecha ? '<span>' + fecha(x.fecha) + '</span>' : "") + '<span>Colgó: ' + esc(x.por || "") + '</span></div>' + (x.notas ? '<p class="nota">' + resalta(x.notas, tk) + '</p>' : "") + '</div><div class="acc">' +
+        (liga(x.drive) ? '<button class="btn sm" data-abrir="' + esc(x.drive) + '" aria-label="Abrir ' + esc(nom) + '">Abrir circular</button>' : "") + (puedeQuitar(x) ? '<button class="btn ghost sm" data-qc="' + esc(x.id) + '" data-n="' + esc(nom) + '" aria-label="Quitar ' + esc(nom) + '">Quitar</button>' : "") + '</div></div>'; }).join("") + '</div>';
+  });
+  $("#ciL").innerHTML = h;
+}
+$("#v-circ").addEventListener("click", ev => {
+  const c = ev.target.closest("[data-ca]"); if(c){ anioCirc = c.dataset.ca; pintarListaCirc(); const b = $('#ciL [data-ca="' + anioCirc + '"]'); if(b) b.focus(); return; }
+  const q = ev.target.closest("[data-qc]"); if(q) quitarDoc(q.dataset.qc, q.dataset.n);
 });
 
 /* ---------- Propuestas de reforma ---------- */
